@@ -1,0 +1,3142 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="i-eZIODzRRMZkL_nDr8RGaE4bTWYKjb8Q3IVYZj8TTg" />
+  <title>השוואת ישיבות | מצפן הישיבות AI - ישיבות תיכוניות, הסדר וגבוהות</title>
+  <meta name="description" content="השוואת ישיבות בקלות עם מצפן הישיבות AI: מאגר מקיף של ישיבות תיכוניות (פנימייה וחצי פנימייה), ישיבות הסדר וישיבות גבוהות בישראל. מפת ישראל אינטראקטיבית, 4 מסלולי שאלוני AI, השוואה ראש בראש ומתכנן ביקורים." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://shmuelstav2.github.io/yeshiva/" />
+  <meta property="og:title" content="השוואת ישיבות | מצפן הישיבות AI" />
+  <meta property="og:description" content="השוו בין ישיבות תיכוניות (פנימייה וחצי פנימייה), ישיבות הסדר וישיבות גבוהות בישראל. מפת ישראל, שאלוני התאמה וטבלת השוואה." />
+  <meta property="og:url" content="https://shmuelstav2.github.io/yeshiva/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="he_IL" />
+  <meta name="theme-color" content="#0f172a" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "השוואת ישיבות - מצפן הישיבות AI",
+      "url": "https://shmuelstav2.github.io/yeshiva/",
+      "inLanguage": "he",
+      "description": "כלי להשוואת ישיבות תיכוניות, ישיבות הסדר וישיבות גבוהות בישראל עם מפה אינטראקטיבית ושאלוני התאמה."
+    }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M16 20c6 0 12 2 16 6 4-4 10-6 16-6v26c-6 0-12 2-16 6-4-4-10-6-16-6V20z' fill='none' stroke='%23fbbf24' stroke-width='4' stroke-linejoin='round'/%3E%3Cline x1='32' y1='26' x2='32' y2='52' stroke='%23fbbf24' stroke-width='3'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Heebo & Assistant -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Leaflet.js CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Heebo', 'Assistant', 'sans-serif'],
+            display: ['Assistant', 'Heebo', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Heebo', 'Assistant', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .leaflet-container {
+      font-family: 'Heebo', sans-serif !important;
+      z-index: 10;
+    }
+    .yeshiva-map-tooltip {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 2px 6px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+      direction: rtl;
+    }
+    .yeshiva-map-tooltip::before { display: none; }
+    .leaflet-popup-content-wrapper {
+      border-radius: 16px !important;
+      direction: rtl;
+      text-align: right;
+    }
+    .leaflet-popup-content { margin: 12px 14px !important; }
+    .custom-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease;
+    }
+    .custom-pin:hover {
+      transform: scale(1.25);
+    }
+    #israel-map {
+      min-height: 620px;
+      height: 74vh;
+    }
+    .map-fullscreen-active {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 80 !important;
+      background: #ffffff !important;
+      padding: 16px !important;
+      border-radius: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow-y: auto !important;
+    }
+    .map-fullscreen-active #israel-map {
+      flex: 1 !important;
+      min-height: 0 !important;
+      height: auto !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none items-center"></div>
+
+  <!-- Live Announcement Banner (Editable by Admin) -->
+  <div id="announcement-bar" class="hidden bg-gradient-to-l from-amber-500 to-orange-500 text-slate-950 text-xs sm:text-sm font-extrabold py-2 px-4 text-center">
+    <div class="max-w-7xl mx-auto flex items-center justify-center gap-2">
+      <span>📢</span>
+      <span id="announcement-text"></span>
+    </div>
+  </div>
+
+  <!-- Admin Active Control Bar -->
+  <div id="admin-active-bar" class="hidden bg-rose-950 text-white border-b border-rose-800 py-2.5 px-4 sticky top-0 z-50 shadow-md">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 font-extrabold">
+        <span class="inline-flex items-center gap-1 bg-rose-600 px-2.5 py-0.5 rounded-full">🛡️ מצב מנהל פעיל</span>
+        <span class="text-rose-200 hidden md:inline">ניתן לערוך כרטיסים ישירות או לנהל את המערכת</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openChangePasswordModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3.5 py-1.5 rounded-lg shadow transition">🔑 שינוי סיסמת מנהל</button>
+        <button onclick="openYeshivaEditorModal(null)" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg transition">➕ הוסף ישיבה</button>
+        <button onclick="openAdminDashboard('yeshivas')" class="bg-white text-rose-950 hover:bg-rose-100 font-extrabold px-3 py-1.5 rounded-lg transition">⚙️ לוח בקרה מלא</button>
+        <button onclick="logoutAdmin()" class="bg-rose-800 hover:bg-rose-700 text-white font-bold px-3 py-1.5 rounded-lg transition">🚪 יציאה ממצב מנהל</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('directory')">
+            <div id="brand-logo-box" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-700 to-teal-900 flex items-center justify-center text-white shadow-md">
+              <i data-lucide="compass" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 id="site-brand-title" class="font-display text-xl sm:text-2xl font-black text-slate-900 tracking-tight">מצפן הישיבות AI</h1>
+                <span id="mode-pill" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">תיכוניות</span>
+              </div>
+              <p class="text-xs text-slate-500 hidden sm:block">המדריך המקיף לישיבות תיכוניות, הסדר וגבוהות בישראל</p>
+            </div>
+          </div>
+
+          <!-- Header Utility Buttons (Mobile) -->
+          <div class="flex items-center gap-1.5 lg:hidden">
+            <button onclick="shareSite()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700" title="שתף אתר"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+            <button onclick="openAdminLoginOrDashboard()" class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold" title="כניסת מנהל">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              <span id="mobile-admin-label">מנהל</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Prominent Dual Mode Switcher -->
+        <div class="bg-slate-100 p-1.5 rounded-2xl border border-slate-200 flex items-center gap-1.5 shadow-inner">
+          <button id="btn-mode-highschool" onclick="setAppMode('highschool')" class="flex-1 lg:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-emerald-700 text-white shadow">
+            🏫 ישיבות תיכוניות (פנימייה וחצי פנימייה)
+          </button>
+          <button id="btn-mode-higher" onclick="setAppMode('higher')" class="flex-1 lg:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-700 hover:bg-white/80">
+            📜 ישיבות הסדר וגבוהות
+          </button>
+        </div>
+
+        <!-- Desktop Utility Buttons -->
+        <div class="hidden lg:flex items-center gap-2">
+          <button onclick="shareSite()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>שתף</span>
+          </button>
+          <button onclick="openAdminLoginOrDashboard()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            <span id="desktop-admin-label">כניסת מנהל</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-slate-100">
+        <button onclick="switchTab('directory')" id="tab-directory" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-900 text-white">📚 מאגר הישיבות</button>
+        <button onclick="switchTab('map')" id="tab-map" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-700 hover:bg-slate-100">🗺️ מפת ישראל</button>
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-700 hover:bg-slate-100">✨ שאלוני AI</button>
+        <button onclick="switchTab('compare')" id="tab-compare" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-700 hover:bg-slate-100 flex items-center gap-1.5">
+          <span>⚖️ השוואה</span>
+          <span id="badge-compare" class="bg-amber-500 text-slate-950 text-[11px] px-1.5 rounded-full font-extrabold">0</span>
+        </button>
+        <button onclick="switchTab('planner')" id="tab-planner" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-700 hover:bg-slate-100 flex items-center gap-1.5">
+          <span>⭐ הרשימה שלי וביקורים</span>
+          <span id="badge-planner" class="bg-slate-700 text-white text-[11px] px-1.5 rounded-full font-extrabold">0</span>
+        </button>
+        <button onclick="switchTab('advisor')" id="tab-advisor" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-700 hover:bg-slate-100">🤖 יועץ AI אישי</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: DIRECTORY                                                    -->
+    <!-- =================================================================== -->
+    <section id="section-directory" class="app-section space-y-6">
+      <!-- Hero Banner -->
+      <div id="hero-banner" class="rounded-3xl p-6 sm:p-8 text-white shadow-lg bg-gradient-to-l from-emerald-950 via-emerald-800 to-teal-900">
+        <div class="max-w-3xl space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold">
+            <span id="hero-badge-text">🏫 מאגר מלא: ישיבות תיכוניות פנימייתיות וחצי פנימייה</span>
+          </div>
+          <h2 id="hero-title" class="font-display text-2xl sm:text-4xl font-black leading-tight">
+            למצוא את הישיבה התיכונית המדויקת עבורך
+          </h2>
+          <p id="hero-subtitle" class="text-white/90 text-sm sm:text-base leading-relaxed">
+            סנן לפי פנימייה מלאה או חצי פנימייה, אזור בארץ וסגנון לימוד, חקור על מפת ישראל, או בחר מבין 4 שאלוני AI חכמים עם בחירה מרובה.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3">
+            <button onclick="switchTab('quiz')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-sm shadow transition">✨ התחל שאלון התאמה AI</button>
+            <button onclick="switchTab('map')" class="bg-white/15 hover:bg-white/25 text-white border border-white/30 font-bold px-5 py-2.5 rounded-xl text-sm transition">🗺️ מפת הישיבות בישראל</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dedicated Boarding Type Filter Pills (Mode A) / Track Pills (Mode B) -->
+      <div id="quick-type-bar" class="flex flex-wrap items-center gap-2"></div>
+
+      <!-- Search & Filter Bar -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="lg:col-span-2 relative">
+            <input type="text" id="filter-search" oninput="onFiltersChanged()" placeholder="חיפוש חופשי: שם ישיבה, עיר, ראש ישיבה, מגמה או סגנון..." class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-300 focus:border-slate-900 outline-none text-sm bg-slate-50/70" />
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-3"></i>
+          </div>
+          <select id="filter-region" onchange="onFiltersChanged()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white">
+            <option value="all">כל האזורים בארץ</option>
+            <option value="צפון">צפון וגולן</option>
+            <option value="מרכז">מרכז ושרון</option>
+            <option value="שפלה">שפלה</option>
+            <option value="ירושלים">ירושלים</option>
+            <option value="יהודה ושומרון">יהודה ושומרון</option>
+            <option value="דרום">דרום ונגב</option>
+          </select>
+          <select id="filter-style" onchange="onFiltersChanged()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white">
+            <option value="all">כל הסגנונות</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
+          <div>מציג <span id="dir-count" class="font-extrabold text-slate-900">0</span> ישיבות מתוך <span id="dir-total" class="font-bold">0</span></div>
+          <button onclick="resetFilters()" class="text-rose-700 hover:text-rose-900 font-bold underline">איפוס סינונים</button>
+        </div>
+      </div>
+
+      <!-- Yeshiva Cards Grid -->
+      <div id="directory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: INTERACTIVE ISRAEL MAP (Leaflet.js)                          -->
+    <!-- =================================================================== -->
+    <section id="section-map" class="app-section hidden space-y-5">
+      <div id="map-card-container" class="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <!-- Map Top Header & Controls -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-black text-slate-900">🗺️ מפת ארץ ישראל האינטראקטיבית</h2>
+            <p class="text-xs sm:text-sm text-slate-600">בחר אזור להדגשה והתמקדות, סנן לפי סוג מסגרת, או לחץ על סיכה לפרטים וניווט.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-map-fullscreen" onclick="toggleMapFullscreen()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm transition">⛶ הגדל מפה למסך מלא</button>
+            <button onclick="zoomMap(1)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-black border border-slate-200" title="התקרב">+</button>
+            <button onclick="zoomMap(-1)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-black border border-slate-200" title="התרחק">−</button>
+            <button onclick="resetMapView()" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">🇮🇱 איפוס לכל ישראל</button>
+          </div>
+        </div>
+
+        <!-- Interactive Region Highlight Bar -->
+        <div id="map-regions-bar" class="flex flex-wrap items-center gap-2"></div>
+
+        <!-- Map Filters & Display Toggles -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50 px-4 py-3 rounded-2xl border border-slate-200">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <input type="text" id="map-quick-search" oninput="renderLeafletMarkers()" placeholder="חיפוש מהיר על המפה (שם ישיבה או עיר)..." class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold w-full sm:w-64 outline-none focus:border-slate-900" />
+            <div id="map-legend-bar" class="flex flex-wrap items-center gap-3 text-xs font-bold"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer border border-slate-200">
+              <input type="checkbox" id="map-toggle-regions" checked onchange="renderRegionPolygons()" class="rounded" />
+              <span>הצג גבולות כל האזורים</span>
+            </label>
+            <label class="inline-flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer border border-slate-200">
+              <input type="checkbox" id="map-toggle-labels" onchange="renderLeafletMarkers()" class="rounded" />
+              <span>הצג שמות על המפה</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Leaflet Map Container -->
+        <div id="israel-map" class="w-full rounded-2xl border border-slate-300 shadow-inner overflow-hidden"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: 4 SELECTABLE AI QUESTIONNAIRES (MULTI-SELECT)                -->
+    <!-- =================================================================== -->
+    <section id="section-quiz" class="app-section hidden space-y-6">
+      <!-- Quiz Length Selector Screen -->
+      <div id="quiz-selector-screen" class="max-w-5xl mx-auto space-y-6">
+        <div class="text-center space-y-2">
+          <span id="quiz-mode-pill" class="inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-900">שאלוני AI מותאמים לישיבות תיכוניות</span>
+          <h2 class="font-display text-2xl sm:text-4xl font-black text-slate-900">בחר את סוג השאלון שמתאים לך</h2>
+          <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">בכל השאלות הסגורות ניתן לבחור <strong>תשובה אחת או כמה תשובות במקביל (בחירה מרובה)</strong>, ובסוף השאלון הבינה המלאכותית תנתח גם את השאלות הפתוחות שלך.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div onclick="startQuiz(5, 1, 'שאלון בזק (מהיר)')" class="cursor-pointer bg-white hover:border-emerald-500 border-2 border-slate-200 rounded-3xl p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl">⚡</div>
+              <h3 class="font-display text-xl font-black text-slate-900">שאלון בזק (מהיר)</h3>
+              <p class="text-xs text-slate-600">התאמה ראשונית מהירה תוך 2 דקות.</p>
+            </div>
+            <div class="space-y-1.5 pt-3 border-t border-slate-100 text-xs font-bold text-slate-700">
+              <div>✔ 5 שאלות סגורות (בחירה מרובה)</div>
+              <div>✍️ 1 שאלה פתוחה לניתוח AI</div>
+            </div>
+            <button type="button" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white font-extrabold text-xs">התחל שאלון בזק ←</button>
+          </div>
+
+          <div onclick="startQuiz(10, 2, 'שאלון ממוקד')" class="cursor-pointer bg-white hover:border-blue-500 border-2 border-slate-200 rounded-3xl p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-2xl">🎯</div>
+              <h3 class="font-display text-xl font-black text-slate-900">שאלון ממוקד</h3>
+              <p class="text-xs text-slate-600">איזון מצוין בין מהירות לדיוק גבוה.</p>
+            </div>
+            <div class="space-y-1.5 pt-3 border-t border-slate-100 text-xs font-bold text-slate-700">
+              <div>✔ 10 שאלות סגורות (בחירה מרובה)</div>
+              <div>✍️ 2 שאלות פתוחות לניתוח AI</div>
+            </div>
+            <button type="button" class="w-full py-2.5 rounded-xl bg-blue-700 text-white font-extrabold text-xs">התחל שאלון ממוקד ←</button>
+          </div>
+
+          <div onclick="startQuiz(15, 3, 'שאלון מעמיק')" class="cursor-pointer bg-white hover:border-indigo-500 border-2 border-slate-200 rounded-3xl p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-2xl">🧭</div>
+              <h3 class="font-display text-xl font-black text-slate-900">שאלון מעמיק</h3>
+              <p class="text-xs text-slate-600">בדיקה יסודית של אופי, חברה ולימוד.</p>
+            </div>
+            <div class="space-y-1.5 pt-3 border-t border-slate-100 text-xs font-bold text-slate-700">
+              <div>✔ 15 שאלות סגורות (בחירה מרובה)</div>
+              <div>✍️ 3 שאלות פתוחות לניתוח AI</div>
+            </div>
+            <button type="button" class="w-full py-2.5 rounded-xl bg-indigo-700 text-white font-extrabold text-xs">התחל שאלון מעמיק ←</button>
+          </div>
+
+          <div onclick="startQuiz(20, 4, 'שאלון מקצועי מלא')" class="cursor-pointer bg-gradient-to-b from-amber-50 to-white hover:border-amber-500 border-2 border-amber-300 rounded-3xl p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4 relative">
+            <span class="absolute top-3 left-3 text-[10px] font-black bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">המומלץ ביותר</span>
+            <div class="space-y-2">
+              <div class="w-12 h-12 rounded-2xl bg-amber-200 text-amber-900 flex items-center justify-center text-2xl">🏆</div>
+              <h3 class="font-display text-xl font-black text-slate-900">שאלון מקצועי מלא</h3>
+              <p class="text-xs text-slate-600">ניתוח עומק מלא לכל ההיבטים והשאיפות.</p>
+            </div>
+            <div class="space-y-1.5 pt-3 border-t border-amber-200/60 text-xs font-bold text-slate-700">
+              <div>✔ 20 שאלות סגורות (בחירה מרובה)</div>
+              <div>✍️ 4 שאלות פתוחות לניתוח AI</div>
+            </div>
+            <button type="button" class="w-full py-2.5 rounded-xl bg-slate-900 text-amber-300 font-extrabold text-xs">התחל שאלון מלא ←</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Quiz Runner -->
+      <div id="quiz-runner-screen" class="hidden max-w-4xl mx-auto space-y-6">
+        <div class="rounded-3xl p-6 text-white shadow-md bg-gradient-to-l from-slate-900 to-indigo-950">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span id="active-quiz-name" class="text-xs font-extrabold bg-white/15 px-3 py-1 rounded-full">שאלון</span>
+              <h3 class="font-display text-xl sm:text-2xl font-black mt-2">בחר תשובה אחת או יותר בכל שאלה</h3>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="bg-white/15 rounded-2xl px-4 py-2 text-center">
+                <div id="quiz-step-counter" class="text-xl font-black">1 / 6</div>
+                <div class="text-[11px] text-white/80">התקדמות</div>
+              </div>
+              <button onclick="exitQuizToSelector()" class="text-xs bg-white/10 hover:bg-white/20 px-3 py-2 rounded-xl font-bold">החלף שאלון</button>
+            </div>
+          </div>
+          <div class="w-full bg-white/20 h-2.5 rounded-full mt-4 overflow-hidden">
+            <div id="quiz-progress-bar" class="bg-amber-400 h-full rounded-full transition-all duration-300" style="width: 10%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div id="quiz-dots" class="flex flex-wrap gap-1.5 justify-center pb-3 border-b border-slate-100"></div>
+          <div id="quiz-body" class="min-h-[260px] space-y-5"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+            <button id="quiz-prev-btn" onclick="stepQuiz(-1)" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 disabled:opacity-40">→ הקודם</button>
+            <div class="flex items-center gap-2">
+              <button id="quiz-skip-btn" onclick="stepQuiz(1)" class="px-3 py-2 text-xs font-bold text-slate-500 hover:text-slate-900">דלג</button>
+              <button id="quiz-next-btn" onclick="stepQuiz(1)" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">הבא ←</button>
+              <button id="quiz-finish-btn" onclick="finishQuizAndAnalyze()" class="hidden px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-sm shadow">✨ נתח ומצא התאמות!</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Results -->
+      <div id="quiz-results-screen" class="hidden max-w-5xl mx-auto space-y-6"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: COMPARISON + CHART.JS RADAR                                  -->
+    <!-- =================================================================== -->
+    <section id="section-compare" class="app-section hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-black text-slate-900">⚖️ השוואה ראש בראש (12 קריטריונים + גרף)</h2>
+            <p class="text-sm text-slate-600">השווה עד 4 ישיבות במקביל בצורה שקופה ומסודרת.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="compare-add-select" onchange="addCompareFromSelect(this)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-slate-50"></select>
+            <button onclick="clearCompare()" class="px-3.5 py-2.5 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-extrabold">נקה השוואה</button>
+          </div>
+        </div>
+
+        <!-- Radar Chart Container -->
+        <div id="compare-chart-wrapper" class="hidden bg-slate-50 rounded-2xl p-4 border border-slate-200">
+          <h3 class="text-sm font-extrabold text-slate-800 mb-3 text-center">📊 השוואה ויזואלית לפי מדדי עומק (1-10)</h3>
+          <div class="max-w-xl mx-auto h-[300px] sm:h-[340px]">
+            <canvas id="compare-radar-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- 12-Criteria Table -->
+        <div id="compare-table-container" class="overflow-x-auto rounded-2xl border border-slate-200"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: PERSONAL PLANNER & WHATSAPP EXPORT                           -->
+    <!-- =================================================================== -->
+    <section id="section-planner" class="app-section hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-black text-slate-900">⭐ הרשימה שלי ומתכנן ביקורים</h2>
+            <p class="text-sm text-slate-600">שמור ישיבות מועדפות, קבע תאריכי ביקור/שבו"ש, רשום הערות ושתף בקליק לוואטסאפ.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportPlannerToWhatsApp()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-4 py-2.5 rounded-xl text-sm shadow transition">📲 שלח רשימה לוואטסאפ</button>
+            <button onclick="copyPlannerText()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-sm border border-slate-300 transition">📋 העתק טקסט</button>
+          </div>
+        </div>
+        <div id="planner-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 6: AI PERSONAL ADVISOR                                          -->
+    <!-- =================================================================== -->
+    <section id="section-advisor" class="app-section hidden space-y-6">
+      <div class="max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-[620px]">
+        <div class="p-5 bg-gradient-to-l from-slate-900 to-indigo-950 text-white flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center text-2xl">🤖</div>
+            <div>
+              <h2 class="font-display text-xl font-black">יועץ הישיבות החכם AI</h2>
+              <p id="advisor-subtitle" class="text-xs text-white/80">מכיר את כל מאגר הישיבות — שאל על פנימיות, שבו"שים וראיונות קבלה</p>
+            </div>
+          </div>
+          <button onclick="resetAdvisor()" class="text-xs bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl font-bold">שיחה חדשה</button>
+        </div>
+        <div id="advisor-feed" class="flex-1 p-5 overflow-y-auto space-y-4 bg-slate-50/70"></div>
+        <div id="advisor-chips" class="px-4 py-2.5 bg-white border-t border-slate-100 flex gap-2 overflow-x-auto no-scrollbar"></div>
+        <form onsubmit="sendAdvisorMessage(event)" class="p-4 bg-white border-t border-slate-200 flex gap-2">
+          <input type="text" id="advisor-input" placeholder="שאל שאלה על ישיבות, הכנה לראיון קבלה או התלבטות אישית..." class="flex-1 px-4 py-3 rounded-xl border border-slate-300 focus:border-slate-900 outline-none text-sm" required />
+          <button type="submit" id="advisor-send-btn" class="bg-slate-900 hover:bg-slate-800 text-white font-extrabold px-6 py-3 rounded-xl text-sm">שלח</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Clean Publish-Ready Footer -->
+  <footer class="mt-16 bg-slate-900 text-slate-300 py-8 px-4 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+      <div class="text-center md:text-right space-y-1">
+        <div class="font-display text-base font-black text-white" id="footer-brand-title">מצפן הישיבות AI</div>
+        <p class="text-slate-400">המידע באתר נאסף לנוחות התלמידים וההורים. מומלץ לוודא מועדי ימי ביקור ורישום ישירות מול מזכירות הישיבה.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <a id="footer-contact-link" href="mailto:yhwdhwysmn@gmail.com" class="hover:text-white underline">צור קשר / עדכון פרטים (yhwdhwysmn@gmail.com)</a>
+        <button onclick="openAdminLoginOrDashboard()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 px-3 py-1.5 rounded-lg font-bold border border-slate-700">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span>כניסת מנהל</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Comparison Bar -->
+  <div id="floating-compare-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 hidden w-[94%] max-w-3xl bg-slate-900/95 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2 flex-wrap">
+      <span class="text-xs font-extrabold text-amber-400">השוואה (<span id="float-cmp-count">0</span>/4):</span>
+      <div id="float-cmp-pills" class="flex flex-wrap gap-1.5"></div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="clearCompare()" class="text-xs text-slate-400 hover:text-white px-2 py-1 font-bold">נקה</button>
+      <button onclick="switchTab('compare')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-xl">פתח השוואה ←</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS: DETAILS, ADMIN LOGIN, ADMIN DASHBOARD, YESHIVA EDITOR         -->
+  <!-- ===================================================================== -->
+
+  <!-- Yeshiva Details Modal -->
+  <div id="modal-details" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-details')">
+    <div id="modal-details-body" class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200"></div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div id="modal-admin-login" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-admin-login')">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+          <div>
+            <h3 class="font-display text-xl font-black text-slate-900">כניסת מנהל</h3>
+            <p class="text-xs text-slate-500">גישה לניהול ועריכת המערכת</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-admin-login')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
+      </div>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1.5">הזן סיסמת מנהל</label>
+          <div class="relative">
+            <input type="password" id="admin-login-input" maxlength="30" autocomplete="current-password" placeholder="הזן סיסמת מנהל" class="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-300 focus:border-slate-900 outline-none text-sm font-bold" required />
+            <button type="button" onclick="togglePasswordVisibility('admin-login-input', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-900 text-base" title="הצג/הסתר סיסמה">👁️</button>
+          </div>
+          <p id="admin-login-error" class="hidden text-xs font-bold text-rose-600 mt-1.5"></p>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm transition">התחבר למצב מנהל</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dedicated Change Admin Password Modal -->
+  <div id="modal-change-password" class="fixed inset-0 z-[65] hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-change-password')">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center text-xl">🔑</div>
+          <div>
+            <h3 class="font-display text-xl font-black text-slate-900">שינוי סיסמת מנהל</h3>
+            <p class="text-xs text-slate-500">עדכון מאובטח של סיסמת הכניסה</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-change-password')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
+      </div>
+      <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-950 font-bold leading-relaxed">
+        ניתן לבחור סיסמה המכילה <strong>אותיות בעברית (א-ת) ומספרים (0-9) בלבד</strong>, עד 30 תווים.
+      </div>
+      <form onsubmit="handleChangeAdminPassword(event, 'modal')" class="space-y-4 text-xs">
+        <div>
+          <label class="font-extrabold text-slate-700 block mb-1">סיסמה נוכחית</label>
+          <div class="relative">
+            <input type="password" id="mpw-current" required placeholder="הזן סיסמה נוכחית" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-slate-900 outline-none font-bold" />
+            <button type="button" onclick="togglePasswordVisibility('mpw-current', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-900">👁️</button>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-1">
+            <label class="font-extrabold text-slate-700">סיסמה חדשה</label>
+            <span id="mpw-counter" class="font-extrabold text-slate-500">0 / 30</span>
+          </div>
+          <div class="relative">
+            <input type="password" id="mpw-new" maxlength="30" oninput="validateNewPasswordLive('mpw')" required placeholder="אותיות בעברית ומספרים בלבד" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-slate-900 outline-none font-bold" />
+            <button type="button" onclick="togglePasswordVisibility('mpw-new', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-900">👁️</button>
+          </div>
+          <p id="mpw-live-msg" class="mt-1 font-bold"></p>
+        </div>
+        <div>
+          <label class="font-extrabold text-slate-700 block mb-1">אימות סיסמה חדשה</label>
+          <div class="relative">
+            <input type="password" id="mpw-confirm" maxlength="30" required placeholder="הזן שוב את הסיסמה החדשה" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-slate-900 outline-none font-bold" />
+            <button type="button" onclick="togglePasswordVisibility('mpw-confirm', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-900">👁️</button>
+          </div>
+        </div>
+        <p id="mpw-form-error" class="hidden text-rose-600 font-extrabold bg-rose-50 border border-rose-200 p-2.5 rounded-xl"></p>
+        <p id="mpw-form-success" class="hidden text-emerald-800 font-extrabold bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl"></p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm shadow transition">שמור סיסמה חדשה</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard Modal (4 Tabs) -->
+  <div id="modal-admin-dashboard" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) closeModal('modal-admin-dashboard')">
+    <div class="bg-white rounded-3xl max-w-6xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <!-- Dashboard Header -->
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="text-xl">🛡️</span>
+          <div>
+            <h3 class="font-display text-lg sm:text-xl font-black">לוח בקרה למנהל — מצפן הישיבות AI</h3>
+            <p class="text-xs text-slate-300">ניהול ישיבות, בדיקת קישורים, עריכת שאלונים, הגדרות ואבטחה</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-admin-dashboard')" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 font-bold">✕</button>
+      </div>
+
+      <!-- Dashboard Tabs -->
+      <div class="bg-slate-100 px-6 py-2.5 border-b border-slate-200 flex gap-2 overflow-x-auto no-scrollbar">
+        <button onclick="switchAdminTab('yeshivas')" id="adm-tab-yeshivas" class="adm-tab px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white whitespace-nowrap">🏫 ניהול ישיבות ובדיקת קישורים</button>
+        <button onclick="switchAdminTab('questions')" id="adm-tab-questions" class="adm-tab px-4 py-2 rounded-xl text-xs font-extrabold text-slate-700 hover:bg-white whitespace-nowrap">📝 עריכת שאלונים ושאלות</button>
+        <button onclick="switchAdminTab('settings')" id="adm-tab-settings" class="adm-tab px-4 py-2 rounded-xl text-xs font-extrabold text-slate-700 hover:bg-white whitespace-nowrap">⚙️ הגדרות אתר וגיבוי</button>
+        <button onclick="switchAdminTab('security')" id="adm-tab-security" class="adm-tab px-4 py-2 rounded-xl text-xs font-extrabold text-slate-700 hover:bg-white whitespace-nowrap">🔐 שינוי סיסמת מנהל</button>
+      </div>
+
+      <!-- Dashboard Content -->
+      <div id="admin-dashboard-content" class="flex-1 overflow-y-auto p-6 bg-slate-50/50"></div>
+    </div>
+  </div>
+
+  <!-- Yeshiva Add/Edit Modal -->
+  <div id="modal-yeshiva-editor" class="fixed inset-0 z-[60] hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-yeshiva-editor')">
+    <div id="modal-yeshiva-editor-body" class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-200"></div>
+  </div>
+
+  <!-- Confirm Action Modal (Replaces browser confirm()) -->
+  <div id="modal-confirm" class="fixed inset-0 z-[70] hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-center">
+      <div class="text-3xl">⚠️</div>
+      <h4 id="confirm-title" class="font-display text-lg font-black text-slate-900">אישור פעולה</h4>
+      <p id="confirm-message" class="text-sm text-slate-600"></p>
+      <div class="flex gap-2 pt-2">
+        <button id="confirm-cancel-btn" class="flex-1 py-2.5 rounded-xl border border-slate-300 font-bold text-sm hover:bg-slate-50">ביטול</button>
+        <button id="confirm-ok-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm">אישור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Optional Persistence Module -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.__cloudStore = {
+      ready: false,
+      async init() {
+        try {
+          if (typeof __firebase_config === 'undefined' || !__firebase_config) return false;
+          const cfg = JSON.parse(__firebase_config);
+          const appId = typeof __app_id !== 'undefined' ? __app_id : 'yeshiva-compass-ai';
+          const app = initializeApp(cfg);
+          const auth = getAuth(app);
+          const db = getFirestore(app);
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          if (!auth.currentUser) return false;
+          this.db = db;
+          this.appId = appId;
+          this.ready = true;
+          return true;
+        } catch (e) {
+          return false;
+        }
+      },
+      async loadState() {
+        if (!this.ready) return null;
+        try {
+          const ref = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'appState', 'main');
+          const snap = await getDoc(ref);
+          return snap.exists() ? snap.data() : null;
+        } catch (e) { return null; }
+      },
+      async saveState(payload) {
+        if (!this.ready) return;
+        try {
+          const ref = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'appState', 'main');
+          await setDoc(ref, { json: JSON.stringify(payload), updatedAt: Date.now() }, { merge: true });
+        } catch (e) {}
+      }
+    };
+  </script>
+
+  <!-- Main Application Script -->
+  <script>
+    // =========================================================================
+    // 0. UTILITY HELPERS (ESCAPE HTML, DEEP CLONE, CLIPBOARD, TOAST, MODALS)
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function copyTextFallback(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.top = '0';
+        ta.style.left = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-900 text-white border-emerald-500',
+        error: 'bg-rose-900 text-white border-rose-500',
+        warning: 'bg-amber-400 text-slate-950 border-amber-600',
+        info: 'bg-slate-900 text-white border-slate-600'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-extrabold transition-all duration-300 ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function showConfirm(title, message, onOk) {
+      document.getElementById('confirm-title').textContent = title || 'אישור פעולה';
+      document.getElementById('confirm-message').textContent = message || '';
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+      okBtn.onclick = () => {
+        closeModal('modal-confirm');
+        if (typeof onOk === 'function') onOk();
+      };
+      cancelBtn.onclick = () => closeModal('modal-confirm');
+      openModal('modal-confirm');
+    }
+
+    function shareSite() {
+      const shareText = `${appState.siteSettings.brandTitle} — המדריך המקיף לישיבות תיכוניות, הסדר וגבוהות בישראל: ${window.location.href}`;
+      if (navigator.share) {
+        navigator.share({ title: appState.siteSettings.brandTitle, text: shareText, url: window.location.href })
+          .catch(() => {
+            copyTextFallback(shareText);
+            showToast('📋 הקישור לאתר הועתק ללוח!', 'success');
+          });
+      } else {
+        copyTextFallback(shareText);
+        showToast('📋 הקישור לאתר הועתק ללוח!', 'success');
+      }
+    }
+
+    // =========================================================================
+    // 1. DEFAULT COMPREHENSIVE DATASETS (62 HIGH SCHOOLS + 31 HESDER/GVOHOT)
+    // =========================================================================
+    function mkHS(id, name, city, region, lat, lng, boardingType, style, rosh, phone, website, visitingDays, tracks, desc, ratings = [8,8,8,8,8]) {
+      return {
+        id, mode: 'highschool', name, city, region, lat, lng, boardingType, style,
+        roshYeshiva: rosh, phone, website, visitingDays, tracks, description: desc,
+        ratings: { torah: ratings[0], academic: ratings[1], social: ratings[2], personal: ratings[3], dorm: ratings[4] }
+      };
+    }
+
+    function mkHI(id, name, city, region, lat, lng, boardingType, style, rosh, phone, website, visitingDays, tracks, desc, ratings = [9,8,8,8,8]) {
+      return {
+        id, mode: 'higher', name, city, region, lat, lng, boardingType, style,
+        roshYeshiva: rosh, phone, website, visitingDays, tracks, description: desc,
+        ratings: { torah: ratings[0], academic: ratings[1], social: ratings[2], personal: ratings[3], dorm: ratings[4] }
+      };
+    }
+
+    const DEFAULT_HIGH_SCHOOLS = [
+      // FULL BOARDING & COMBINED (44)
+      mkHS('hs-1', 'יב"ע כפר הרא"ה', 'כפר הרא"ה', 'מרכז', 32.389, 34.918, 'פנימייה מלאה', 'תורנית-קלאסית', 'הרב יחיאל צור', '04-6365115', 'https://www.yba.org.il', 'ימים פתוחים בכסלו-טבת בתיאום', 'פיזיקה, ביולוגיה, מחשבים, ארץ ישראל', 'אם הישיבות התיכוניות בעמק חפר, אווירה כפרית ומשפחתית.', [9,8,9,9,9]),
+      mkHS('hs-2', 'יב"ע נתיב מאיר', 'ירושלים', 'ירושלים', 31.766, 35.188, 'פנימייה / חצי פנימייה', 'תורנית-מדעית', 'הרב דניאל וולף', '02-6412144', 'https://www.yba.org.il', 'ימים פתוחים בכסלו-טבת', 'פיזיקה, סייבר, כימיה, דיפלומטיה', 'ישיבה תיכונית ותיקה בירושלים למצוינות תורנית ומדעית.', [9,9,8,8,8]),
+      mkHS('hs-3', 'יב"ע נחלים', 'נחלים', 'מרכז', 32.063, 34.913, 'פנימייה / חצי פנימייה', 'תורנית-מדעית', 'הרב שמואל לורנץ', '03-9314242', 'https://www.yba.org.il', 'ימים פתוחים בחורף בתיאום', 'פיזיקה, מחשבים, ביולוגיה, מוזיקה', 'קמפוס ירוק במושב נחלים המשלב תורה, מדע וחיי פנימייה.', [8,9,9,8,8]),
+      mkHS('hs-4', 'יב"ע אור עציון', 'מרכז שפירא', 'שפלה', 31.695, 34.712, 'פנימייה מלאה', 'תורנית-אמונית', 'הרב ערן פרינס', '08-8509811', 'https://www.oretzion.com', 'שבתות וימי היכרות בחשוון-טבת', 'פיזיקה, אלקטרוניקה, ארץ ישראל', 'ישיבת הדגל במרכז שפירא ברוח הרב דרוקמן זצ"ל.', [9,8,9,9,9]),
+      mkHS('hs-5', 'יב"ע מירון', 'מירון', 'צפון', 32.982, 35.444, 'פנימייה מלאה', 'תורנית-משפחתית', 'הרב אבינועם זומר', '04-6989322', 'https://www.yba.org.il', 'ימי היכרות בגליל בתיאום', 'פיזיקה, ביולוגיה, מחשבים, תנ"ך', 'פנימייה משפחתית וחמה למרגלות הר מירון בגליל העליון.', [8,8,9,9,8]),
+      mkHS('hs-6', 'יב"ע גבעת שמואל', 'גבעת שמואל', 'מרכז', 32.078, 34.849, 'פנימייה / חצי פנימייה', 'תורנית-מדעית', 'הרב שרגא פרוכטר', '03-5321455', 'https://www.yba.org.il', 'ימים פתוחים בכסלו-טבת', 'סייבר, פיזיקה, ביולוגיה, משפט עברי', 'מצוינות לימודית וערכית בלב גוש דן.', [8,9,8,8,8]),
+      mkHS('hs-7', 'יב"ע תקוות יעקב', 'שדה יעקב', 'צפון', 32.695, 35.140, 'פנימייה / חצי פנימייה', 'תורנית-כפרית', 'הרב עמיחי קליין', '04-9831215', 'https://www.yba.org.il', 'ימי היכרות בעמק יזרעאל', 'פיזיקה, ביולוגיה, מחשבים, ארץ ישראל', 'קמפוס ירוק ופסטורלי בלב עמק יזרעאל.', [8,8,9,9,8]),
+      mkHS('hs-8', 'יב"ע אביר יעקב', 'נהריה', 'צפון', 33.007, 35.098, 'פנימייה / חצי פנימייה', 'תורנית-קהילתית', 'הרב אבינועם צוקרמן', '04-9921234', 'https://www.yba.org.il', 'ימים פתוחים בנהריה בתיאום', 'פיזיקה, מדעי המחשב, ביולוגיה', 'בית חינוך מוביל בגליל המערבי.', [8,8,8,9,8]),
+      mkHS('hs-9', 'יב"ע סוסיא', 'סוסיא', 'יהודה ושומרון', 31.391, 35.111, 'פנימייה מלאה', 'טבע, שטח ותורה', 'הרב נעם פרל', '02-9960454', 'https://www.yba.org.il', 'ימי התנסות בהר חברון', 'סביבה וחקלאות, פיזיקה, ארץ ישראל', 'שילוב נדיר של בית מדרש, שטח, סיירות וחקלאות.', [8,8,10,9,9]),
+      mkHS('hs-10', 'יב"ע עלי', 'עלי', 'יהודה ושומרון', 32.071, 35.264, 'פנימייה מלאה', 'תורנית-מנהיגותית', 'הרב אביעד תורג׳מן', '02-9941811', 'https://www.yba.org.il', 'ימי היכרות בעלי בתיאום', 'פיזיקה, ביולוגיה, מחשבים, ארץ ישראל', 'חינוך לתורה, אמונה ומנהיגות בלב השומרון.', [9,8,9,9,8]),
+      mkHS('hs-11', 'יב"ע הדרום', 'רחובות', 'שפלה', 31.894, 34.811, 'פנימייה / חצי פנימייה', 'תורנית-מדעית', 'הרב דוד פרקש', '08-9451122', 'https://www.yba.org.il', 'ימים פתוחים ברחובות', 'פיזיקה, סייבר, כימיה, ביוטכנולוגיה', 'ישיבה תיכונית ותיקה ומובילה במדעים בשפלה.', [8,9,8,8,8]),
+      mkHS('hs-12', 'יב"ע השומרון', 'קרני שומרון', 'יהודה ושומרון', 32.171, 35.095, 'פנימייה / חצי פנימייה', 'תורנית-ערכית', 'הרב צבי קורן', '09-7921144', 'https://www.yba.org.il', 'ימי היכרות בקרני שומרון', 'פיזיקה, מחשבים, ביולוגיה, ארץ ישראל', 'שילוב של בית מדרש תוסס, ערכים ובגרות איכותית.', [8,8,9,9,8]),
+      mkHS('hs-13', 'יב"ע אהל שלמה', 'באר שבע', 'דרום', 31.252, 34.791, 'פנימייה / חצי פנימייה', 'תורנית-מדעית', 'הרב רחמים פיניש', '08-6412345', 'https://www.yba.org.il', 'ימים פתוחים בבאר שבע', 'פיזיקה, סייבר, כימיה, אלקטרוניקה', 'ישיבת הדגל של באר שבע עם שיתופי פעולה אקדמיים.', [8,9,8,8,8]),
+      mkHS('hs-14', 'יב"ע לפיד מודיעין', 'מודיעין', 'מרכז', 31.898, 35.010, 'פנימייה / חצי פנימייה', 'אקדמית-ערכית', 'הרב שמואל רוזנבלום', '08-9721122', 'https://www.yba.org.il', 'ימים פתוחים במודיעין', 'הנדסת תוכנה, פיזיקה, דיפלומטיה', 'מצוינות מדעית וטכנולוגית לצד חינוך ערכי.', [8,9,9,8,8]),
+      mkHS('hs-15', 'יב"ע פרחי אהרון', 'חיפה', 'צפון', 32.815, 35.060, 'פנימייה / חצי פנימייה', 'תורנית-מדעית', 'הרב משה אלמלם', '04-8412233', 'https://www.yba.org.il', 'ימים פתוחים בחיפה', 'פיזיקה, אלקטרוניקה, מחשבים, ביולוגיה', 'ישיבה תיכונית ותיקה ומובילה באזור חיפה והקריות.', [8,9,8,8,8]),
+      mkHS('hs-16', 'ישיבת מקור חיים', 'נווה דניאל', 'יהודה ושומרון', 31.681, 35.141, 'פנימייה מלאה', 'חסידות, יצירה ומצוינות', 'הרב דב זינגר', '02-9931317', 'https://www.makorchaim.org.il', 'ימי ושבתות היכרות בחשוון-טבת', 'פיזיקה, ביולוגיה, מוזיקה, אמנות, תנ"ך', 'פנימייה ייחודית המשלבת חסידות, ניגון, יצירה ושיח אישי.', [9,9,10,10,9]),
+      mkHS('hs-17', 'ישיבת חיספין', 'חיספין', 'צפון', 32.849, 35.799, 'פנימייה מלאה', 'טבע, התיישבות ותורה', 'הרב חגי גרוס', '04-6763511', 'https://www.ythispin.org.il', 'ימי היכרות בגולן כולל לינה', 'פיזיקה, ביולוגיה, ארץ ישראל, מחשבים', 'חיי פנימייה איכותיים בלב רמת הגולן.', [8,8,10,9,9]),
+      mkHS('hs-18', 'ישיבת שומריה', 'שומריה', 'דרום', 31.425, 34.938, 'פנימייה מלאה', 'תורנית-חלוצית', 'הרב אריאל שוורץ', '08-9915522', 'https://www.yba.org.il', 'ימי התנסות בשומריה', 'פיזיקה, ארץ ישראל, חקלאות, מחשבים', 'פנימייה מגובשת בחבל לכיש ברוח גוש קטיף.', [9,8,9,9,9]),
+      mkHS('hs-19', 'ישיבת נווה', 'נווה (חבל שלום)', 'דרום', 31.185, 34.335, 'פנימייה מלאה', 'תורנית-ישיבתית', 'הרב דוד גבריאלי', '08-9981122', 'https://www.yba.org.il', 'ימי היכרות בחבל שלום', 'גמרא בעיון, אמונה, בגרות מלאה', 'ישיבה תיכונית תורנית עם אווירת חלוציות וגיבוש נדיר.', [10,8,9,9,9]),
+      mkHS('hs-20', 'ישיבת שעלבים (תיכונית)', 'נוף איילון', 'שפלה', 31.869, 34.988, 'פנימייה / חצי פנימייה', 'תורנית-מדעית', 'הרב גרשון שחור', '08-9276511', 'https://www.shaalvim.co.il', 'ימים פתוחים בכסלו-טבת', 'סייבר, פיזיקה, כימיה, אלקטרוניקה', 'קמפוס כפרי ענק בלב הארץ למצוינות תורנית ומדעית.', [9,9,9,8,9]),
+      mkHS('hs-21', 'ישיבת ירושלים לצעירים (ישל"צ)', 'ירושלים', 'ירושלים', 31.787, 35.193, 'פנימייה מלאה', 'תורנית-ישיבתית', 'הרב יאיר גזבר', '02-6523285', 'https://www.yashlatz.org.il', 'ימי בחינה והיכרות בחשוון-כסלו', 'גמרא בהיקף גבוה, תנ"ך, בגרות מלאה', 'הישיבה התיכונית שליד מרכז הרב, דגש תורני עליון.', [10,8,9,8,8]),
+      mkHS('hs-22', 'ישיבת בני צבי', 'בית אל', 'יהודה ושומרון', 31.942, 35.222, 'פנימייה מלאה', 'תורנית-אמונית', 'הרב שמואל הולשטיין', '02-9975533', 'https://www.yeshiva.org.il', 'ימי היכרות בכסלו-טבת', 'פיזיקה, מחשבים, ביולוגיה, תלמוד', 'ישיבה תיכונית תורנית מובילה בבנימין.', [9,8,9,9,9]),
+      mkHS('hs-23', 'ישיבת כינור דוד', 'עטרת', 'יהודה ושומרון', 32.001, 35.184, 'פנימייה מלאה', 'מוזיקה, יצירה ותורה', 'הרב מאיר אריה', '02-9971188', 'https://www.yba.org.il', 'ימי אודישן והיכרות בחורף', 'מוזיקה מקצועית (5-10 יח"ל), פיזיקה', 'ישיבה תיכונית מוזיקלית ראשונה מסוגה עם אולפנים מקצועיים.', [8,8,10,10,9]),
+      mkHS('hs-24', 'ישיבת תורה ומדע (לב)', 'ירושלים', 'ירושלים', 31.765, 35.191, 'פנימייה / חצי פנימייה', 'מצוינות מדעית-אקדמית', 'הרב רפאל בובליל', '02-6751122', 'https://www.jct.ac.il', 'ימי מיון והיכרות בחורף', 'תואר ראשון במדעי המחשב/הנדסה במקביל לתיכון', 'מסלול מצוינות ליד המרכז האקדמי לב בירושלים.', [8,10,8,8,8]),
+      mkHS('hs-25', 'ישיבת נווה שמואל', 'אפרת', 'יהודה ושומרון', 31.654, 35.149, 'פנימייה מלאה', 'אקדמית-ערכית', 'הרב אבינועם אלמגור', '02-9932215', 'https://ots.org.il', 'ערבי וימי היכרות בכסלו', 'ביוטכנולוגיה, דיפלומטיה, פיזיקה, קולנוע', 'ישיבה מובילה מבית אור תורה סטון בגוש עציון.', [8,9,9,9,9]),
+      mkHS('hs-26', 'ישיבת חורב', 'ירושלים', 'ירושלים', 31.759, 35.202, 'פנימייה / חצי פנימייה', 'תורנית-אקדמית', 'הרב יצחק דור', '02-6791122', 'https://www.horev.org.il', 'ימים פתוחים בכסלו-טבת', 'פיזיקה, מחשבים, כימיה, ביולוגיה', 'ישיבה ירושלמית ותיקה בדרך תורה עם דרך ארץ.', [9,9,8,8,8]),
+      mkHS('hs-27', 'ישיבת צביה קטיף', 'יד בנימין', 'שפלה', 31.797, 34.819, 'פנימייה מלאה', 'תורנית-ערכית', 'הרב יאיר אטון', '08-8591122', 'https://www.tzvia.org.il', 'ימי היכרות ביד בנימין', 'פיזיקה, מחשבים, ביולוגיה, ארץ ישראל', 'פנימייה מלאה ביד בנימין ברוח קהילת גוש קטיף.', [9,8,9,9,9]),
+      mkHS('hs-28', 'ישיבת צביה דימונה', 'דימונה', 'דרום', 31.069, 35.033, 'פנימייה מלאה', 'תורנית-מדעית', 'הרב יעקב דוד הכהן', '08-6554128', 'https://www.tzvia.org.il', 'ימי היכרות בנגב כולל אירוח', 'פיזיקה, רובוטיקה, מחשבים, כימיה', 'פנימייה מלאה ומדעית מובילה בלב הנגב.', [9,9,9,9,9]),
+      mkHS('hs-29', 'ישיבת צביה מעלה אדומים', 'מעלה אדומים', 'יהודה ושומרון', 31.777, 35.298, 'פנימייה / חצי פנימייה', 'תורנית-מדעית', 'הרב יהודה קאפח', '02-5351122', 'https://www.tzvia.org.il', 'ימים פתוחים במעלה אדומים', 'פיזיקה, סייבר, ביולוגיה, תלמוד', 'ישיבה תורנית איכותית בסמוך לירושלים.', [9,9,8,9,8]),
+      mkHS('hs-30', 'ישיבת צביה אלישיב לוד', 'לוד', 'מרכז', 31.951, 34.895, 'פנימייה / חצי פנימייה', 'תורנית-חברתית', 'הרב עוזי ביננפלד', '08-9221144', 'https://www.tzvia.org.il', 'ימים פתוחים בלוד', 'פיזיקה, מחשבים, ביולוגיה, ארץ ישראל', 'בית מדרש תוסס ושליחות חברתית בלב לוד.', [9,8,9,9,8]),
+      mkHS('hs-31', 'ישיבת צביה חיפה', 'חיפה', 'צפון', 32.809, 34.989, 'פנימייה / חצי פנימייה', 'תורנית-מדעית', 'הרב אלישיב קפקה', '04-8661122', 'https://www.tzvia.org.il', 'ימים פתוחים בחיפה', 'פיזיקה, מדעי המחשב, ביולוגיה', 'ישיבה תורנית איכותית בכרמל ובחיפה.', [9,9,8,9,8]),
+      mkHS('hs-32', 'ישיבת צביה אשקלון', 'אשקלון', 'דרום', 31.668, 34.574, 'פנימייה / חצי פנימייה', 'תורנית-מדעית', 'הרב יצחק פרידמן', '08-6711122', 'https://www.tzvia.org.il', 'ימים פתוחים באשקלון', 'פיזיקה, מחשבים, אלקטרוניקה, ביולוגיה', 'חינוך תורני ומדעי מוביל בעיר אשקלון.', [9,8,9,9,8]),
+      mkHS('hs-33', 'ישיבת רגבים בעמק', 'עין הנצי"ב / בית שאן', 'צפון', 32.470, 35.502, 'פנימייה מלאה', 'חקלאית-שטח ותורה', 'הרב יאיר גולדמן', '04-6581122', 'https://www.yba.org.il', 'ימי התנסות בחקלאות ובישיבה', 'חקלאות, ארץ ישראל, בגרות מלאה', 'פנימייה חקלאית המשלבת עבודת אדמה, שטח ותורה.', [8,8,10,10,9]),
+      mkHS('hs-34', 'ישיבת רגבים בגולן', 'רמת מגשימים', 'צפון', 32.838, 35.814, 'פנימייה מלאה', 'חקלאית-שטח ותורה', 'הרב נריה צור', '04-6761188', 'https://www.yba.org.il', 'ימי היכרות בגולן בתיאום', 'חקלאות, סביבה, ארץ ישראל, תנ"ך', 'פנימייה חקלאית צעירה ותוססת ברמת הגולן.', [8,8,10,10,9]),
+      mkHS('hs-35', 'ישיבת חיצים', 'איתמר', 'יהודה ושומרון', 32.169, 35.308, 'פנימייה מלאה', 'שטח, מלאכה ותורה', 'הרב שמעון הכהן', '03-9366211', 'https://www.yba.org.il', 'ימי התנסות בשומרון', 'ארץ ישראל, חקלאות, ביולוגיה', 'ישיבה פנימייתית המשלבת שטח, עבודת כפיים ותורה.', [8,8,9,10,8]),
+      mkHS('hs-36', 'ישיבה תיכונית קריית ארבע', 'קריית ארבע', 'יהודה ושומרון', 31.529, 35.115, 'פנימייה מלאה', 'תורנית-ישיבתית', 'הרב אביחי קצין', '02-9961122', 'https://www.yba.org.il', 'ימי היכרות בקריית ארבע', 'תלמוד, ארץ ישראל, פיזיקה, ביולוגיה', 'ישיבה תיכונית שורשית בסמוך למערת המכפלה.', [9,8,9,9,8]),
+      mkHS('hs-37', 'ישיבה תיכונית ירוחם', 'ירוחם', 'דרום', 30.988, 34.931, 'פנימייה מלאה', 'קהילתית-ערכית', 'הרב יאיר מילר', '08-6581122', 'https://www.darca.org.il', 'ימי היכרות בירוחם', 'פיזיקה, מחשבים, רובוטיקה, ארץ ישראל', 'פנימייה חמה וקהילתית בלב ירוחם.', [8,8,9,9,9]),
+      mkHS('hs-38', 'ישיבה תיכונית מצפה רמון', 'מצפה רמון', 'דרום', 30.610, 34.801, 'פנימייה מלאה', 'מדבר, טבע ותורה', 'הרב אריאל כהן', '08-6588122', 'https://www.yba.org.il', 'ימי התנסות מדבריים בתיאום', 'מדעי הסביבה, ארץ ישראל, ביולוגיה', 'פנימייה על שפת המכתש עם חיבור לטבע ולתורה.', [8,8,9,10,9]),
+      mkHS('hs-39', 'ישיבת אורות הזורעים', 'הזורעים', 'צפון', 32.742, 35.489, 'פנימייה מלאה', 'תורנית-כפרית', 'הרב אברהם צור', '04-6791122', 'https://www.yba.org.il', 'ימי היכרות בגליל התחתון', 'פיזיקה, ביולוגיה, ארץ ישראל, חקלאות', 'פנימייה משפחתית צופה לכנרת במושב הזורעים.', [8,8,9,9,9]),
+      mkHS('hs-40', 'ישיבת מטה בנימין', 'בית אל', 'יהודה ושומרון', 31.945, 35.225, 'פנימייה מלאה', 'תורנית-משפחתית', 'הרב נעם בן דוד', '02-9971144', 'https://www.yba.org.il', 'ימי היכרות בבנימין', 'מחשבים, ארץ ישראל, ביולוגיה', 'יחס אישי עוטף וחיי פנימייה מגובשים בבנימין.', [8,8,9,10,8]),
+      mkHS('hs-41', 'ישיבת אמי"ת נחשון', 'מטה יהודה', 'שפלה', 31.789, 35.002, 'פנימייה / חצי פנימייה', 'אקדמית-קהילתית', 'הרב נעם קריגמן', '02-9911122', 'https://www.amit.org.il', 'ימים פתוחים במטה יהודה', 'פיזיקה, ביוטכנולוגיה, מחשבים, דיפלומטיה', 'קמפוס ירוק מבית רשת אמי"ת המשלב חדשנות ותורה.', [8,9,9,9,8]),
+      mkHS('hs-42', 'ישיבת אמי"ת כפר בתיה', 'רעננה', 'מרכז', 32.184, 34.871, 'פנימייה / חצי פנימייה', 'מדעית-טכנולוגית', 'הרב אבינועם אלמגור', '09-7711122', 'https://www.amit.org.il', 'ימים פתוחים ברעננה', 'הנדסת תוכנה, פיזיקה, רובוטיקה, כימיה', 'כפר נוער מדעי-תורני מוביל בשרון.', [8,9,9,8,9]),
+      mkHS('hs-43', 'ישיבת אמי"ת הלל', 'רחובות', 'שפלה', 31.898, 34.805, 'פנימייה / חצי פנימייה', 'מדעית-ערכית', 'הרב איתמר הכהן', '08-9461122', 'https://www.amit.org.il', 'ימים פתוחים ברחובות', 'פיזיקה, מחשבים, ביולוגיה, משפט עברי', 'מצוינות לימודית וערכית מבית אמי"ת ברחובות.', [8,9,8,9,8]),
+      mkHS('hs-44', 'ישיבת אמי"ת יגל', 'אשדוד', 'שפלה', 31.804, 34.655, 'פנימייה / חצי פנימייה', 'תורנית-מדעית', 'הרב שלום מלול', '08-8551122', 'https://www.amit.org.il', 'ימים פתוחים באשדוד', 'סייבר, פיזיקה, אלקטרוניקה, כימיה', 'ישיבה תיכונית מצטיינת של רשת אמי"ת באשדוד.', [8,9,9,9,8]),
+
+      // SEMI-BOARDING (חצי פנימייה - 18)
+      mkHS('hs-45', 'יב"ע רעננה', 'רעננה', 'מרכז', 32.189, 34.868, 'חצי פנימייה', 'תורנית-מדעית', 'הרב ניר שקורי', '09-7741122', 'https://www.yba.org.il', 'ימים פתוחים ברעננה בכסלו', 'סייבר, פיזיקה, ביולוגיה, היסטוריה', 'חצי פנימייה מובילה בשרון עם אווירה חמה ורמה גבוהה.', [8,9,9,9,7]),
+      mkHS('hs-46', 'יב"ע נתניה', 'נתניה', 'מרכז', 32.321, 34.853, 'חצי פנימייה', 'תורנית-מדעית', 'הרב יאיר אברהם', '09-8331122', 'https://www.yba.org.il', 'ימים פתוחים בנתניה', 'פיזיקה, מחשבים, אלקטרוניקה, ביולוגיה', 'חצי פנימייה ותיקה ומצטיינת בנתניה.', [8,9,8,8,7]),
+      mkHS('hs-47', 'יב"ע חדרה', 'חדרה', 'מרכז', 32.434, 34.919, 'חצי פנימייה', 'תורנית-ערכית', 'הרב אבישי קולין', '04-6321122', 'https://www.yba.org.il', 'ימים פתוחים בחדרה', 'פיזיקה, מחשבים, ביולוגיה, ארץ ישראל', 'ישיבה תיכונית חצי פנימייה מובילה באזור חדרה.', [8,8,9,9,7]),
+      mkHS('hs-48', 'יב"ע ראשון לציון', 'ראשון לציון', 'מרכז', 31.973, 34.792, 'חצי פנימייה', 'תורנית-מדעית', 'הרב אריאל רוקח', '03-9661122', 'https://www.yba.org.il', 'ימים פתוחים בראשון לציון', 'סייבר, פיזיקה, ביולוגיה, ניהול עסקי', 'חצי פנימייה איכותית עם שילוב תורה ומדע.', [8,9,9,8,7]),
+      mkHS('hs-49', 'יב"ע קריית אתא', 'קריית אתא', 'צפון', 32.811, 35.113, 'חצי פנימייה', 'תורנית-ערכית', 'הרב מאיר דהן', '04-8441122', 'https://www.yba.org.il', 'ימים פתוחים בקריות', 'פיזיקה, מחשבים, אלקטרוניקה, תנ"ך', 'ישיבה תיכונית חצי פנימייה מובילה בקריות.', [8,8,9,9,7]),
+      mkHS('hs-50', 'יב"ע פתח תקווה (כפר גנים)', 'פתח תקווה', 'מרכז', 32.075, 34.872, 'חצי פנימייה', 'תורנית-מדעית', 'הרב שי פירון / צוות', '03-9221122', 'https://www.yba.org.il', 'ימים פתוחים בפתח תקווה', 'פיזיקה, מדעי המחשב, ביולוגיה, תקשורת', 'חצי פנימייה מבוקשת בלב כפר גנים.', [8,9,9,8,7]),
+      mkHS('hs-51', 'ישיבת אמי"ת כפר גנים', 'פתח תקווה', 'מרכז', 32.072, 34.869, 'חצי פנימייה', 'מדעית-חדשנית', 'הרב ניצן ברגר', '03-9331122', 'https://www.amit.org.il', 'ימים פתוחים בפתח תקווה', 'סייבר, פיזיקה, ביוטכנולוגיה, דיפלומטיה', 'ישיבת דגל חדשנית של רשת אמי"ת בפתח תקווה.', [8,10,9,9,7]),
+      mkHS('hs-52', 'ישיבת אמי"ת אלירז', 'פתח תקווה', 'מרכז', 32.088, 34.885, 'חצי פנימייה', 'ערכית-קהילתית', 'הרב עמיחי כנרתי', '03-9315544', 'https://www.amit.org.il', 'ימים פתוחים בפתח תקווה', 'פיזיקה, מחשבים, ארץ ישראל, ביולוגיה', 'חצי פנימייה על שם רס"ן אלירז פרץ הי"ד.', [8,9,9,9,7]),
+      mkHS('hs-53', 'ישיבת אמי"ת עמיחי', 'רחובות', 'שפלה', 31.891, 34.818, 'חצי פנימייה', 'מדעית-ערכית', 'הרב שמעון שושן', '08-9471122', 'https://www.amit.org.il', 'ימים פתוחים ברחובות', 'פיזיקה, סייבר, רובוטיקה, כימיה', 'חצי פנימייה מצטיינת ברחובות מבית אמי"ת.', [8,9,9,9,7]),
+      mkHS('hs-54', 'ישיבת אמי"ת ברוכין', 'ברוכין', 'יהודה ושומרון', 32.075, 35.102, 'חצי פנימייה', 'תורנית-שומרונית', 'הרב אריאל שוורץ', '03-9061122', 'https://www.amit.org.il', 'ימים פתוחים בשומרון', 'פיזיקה, מחשבים, ארץ ישראל, ביולוגיה', 'חצי פנימייה משפחתית ואיכותית במערב השומרון.', [8,8,9,9,7]),
+      mkHS('hs-55', 'ישיבת נעם ירושלים', 'ירושלים', 'ירושלים', 31.763, 35.182, 'חצי פנימייה', 'תורנית-אמונית', 'הרב אבינועם זומר', '02-6421122', 'https://www.noam.org.il', 'ימים פתוחים בירושלים', 'גמרא, פיזיקה, ביולוגיה, מחשבים', 'חצי פנימייה תורנית מובילה בירושלים.', [9,8,9,9,7]),
+      mkHS('hs-56', 'ישיבת דרכי נעם', 'פתח תקווה', 'מרכז', 32.084, 34.880, 'חצי פנימייה', 'תורנית-משפחתית', 'הרב דוד פוקס', '03-9345566', 'https://www.noam.org.il', 'ימים פתוחים בפתח תקווה', 'פיזיקה, מחשבים, תנ"ך, תלמוד', 'ישיבה תיכונית חצי פנימייה באווירה תורנית חמה.', [9,8,9,9,7]),
+      mkHS('hs-57', 'ישיבת צביה ירושלים', 'ירושלים', 'ירושלים', 31.771, 35.209, 'חצי פנימייה', 'תורנית-מדעית', 'הרב שמחה וייס', '02-6781122', 'https://www.tzvia.org.il', 'ימים פתוחים בירושלים', 'פיזיקה, מחשבים, כימיה, תלמוד', 'חצי פנימייה מבית רשת צביה בירושלים.', [9,9,8,9,7]),
+      mkHS('hs-58', 'ישיבת צביה פתח תקווה', 'פתח תקווה', 'מרכז', 32.081, 34.889, 'חצי פנימייה', 'תורנית-מדעית', 'הרב יאיר שטיינברג', '03-9301122', 'https://www.tzvia.org.il', 'ימים פתוחים בפתח תקווה', 'פיזיקה, מחשבים, ביולוגיה', 'ישיבה תורנית חצי פנימייה בפתח תקווה.', [9,9,8,9,7]),
+      mkHS('hs-59', 'ישיבת צביה רחובות', 'רחובות', 'שפלה', 31.896, 34.815, 'חצי פנימייה', 'תורנית-ערכית', 'הרב אביחי בר-אילן', '08-9456677', 'https://www.tzvia.org.il', 'ימים פתוחים ברחובות', 'פיזיקה, מחשבים, ארץ ישראל', 'חצי פנימייה תורנית חמה ברחובות.', [9,8,9,9,7]),
+      mkHS('hs-60', 'ישיבת יבנה חיפה', 'חיפה', 'צפון', 32.799, 34.985, 'חצי פנימייה', 'תורנית-אקדמית', 'הרב דוד שמחון', '04-8371122', 'https://www.yba.org.il', 'ימים פתוחים בחיפה', 'פיזיקה, סייבר, ביולוגיה, כימיה', 'מהישיבות הוותיקות והמוערכות בחיפה.', [8,9,8,8,7]),
+      mkHS('hs-61', 'ישיבת דגל ירושלים', 'נחלים', 'מרכז', 32.065, 34.915, 'חצי פנימייה', 'תורנית-ישיבתית', 'הרב יצחק דדון', '03-9318899', 'https://www.yba.org.il', 'ימי היכרות בנחלים', 'גמרא בעיון, תנ"ך, בגרות מלאה', 'חצי פנימייה עם דגש תורני חזק באזור המרכז.', [9,8,9,9,7]),
+      mkHS('hs-62', 'ישיבת אורות יהודה', 'אפרת', 'יהודה ושומרון', 31.656, 35.151, 'חצי פנימייה', 'תורנית-קהילתית', 'הרב אריאל בראלי', '02-9935566', 'https://ots.org.il', 'ימים פתוחים באפרת', 'פיזיקה, ביולוגיה, מחשבים, תלמוד', 'חצי פנימייה איכותית בלב אפרת.', [9,9,9,9,7])
+    ];
+
+    const DEFAULT_HIGHER_YESHIVOT = [
+      mkHI('hi-1', 'ישיבת מרכז הרב', 'ירושלים', 'ירושלים', 31.786, 35.195, 'ישיבה גבוהה', 'תורת הרב קוק וגדלות בתורה', 'הרב יעקב שפירא', '02-6512595', 'https://www.mercazharav.org.il', 'שבו"שים כל השבוע בתיאום', 'ישיבה גבוהה (מסלול מלא)', 'ישיבת הדגל שייסד מרן הרב קוק זצ"ל.', [10,9,8,8,8]),
+      mkHI('hi-2', 'ישיבת הר המור', 'ירושלים', 'ירושלים', 31.724, 35.214, 'ישיבה גבוהה', 'אמונה ועיון מעמיק', 'הרב עמיאל שטרנברג, הרב מרדכי שטרנברג זצ"ל', '02-6769922', 'https://www.harhamor.org.il', 'שבו"שים בתיאום מראש', 'ישיבה גבוהה (מסלול מלא)', 'ישיבה גבוהה מרכזית בירושלים המתמקדת בעומק האמונה והעיון.', [10,9,8,8,8]),
+      mkHI('hi-3', 'ישיבת בית אל', 'בית אל', 'יהודה ושומרון', 31.941, 35.221, 'משולב (הסדר / גבוהה)', 'גמרא, הלכה ואמונה', 'הרב זלמן ברוך מלמד', '02-9973311', 'https://www.yeshiva.org.il', 'שבו"שים א׳-ה׳ בתיאום', 'גבוהה / הסדר + מבחני רבנות', 'עמל תורה, הלכה ואמונה בלב בנימין.', [10,9,8,8,9]),
+      mkHI('hi-4', 'ישיבת הר עציון (הגוש)', 'אלון שבות', 'יהודה ושומרון', 31.656, 35.126, 'ישיבת הסדר', 'למדנות בריסקאית ותנ"ך', 'הרב יעקב מדן, הרב ברוך גיגי, הרב משה ליכטנשטיין', '02-9937300', 'https://www.etzion.org.il', 'שבו"שים א׳-ה׳ ושבתות היכרות', 'הסדר (5 שנים) + כולל דיינות', 'מהישיבות המשפיעות בעולם התורה, למדנות חדה ולימוד תנ"ך.', [10,10,9,8,9]),
+      mkHI('hi-5', 'ישיבת כרם ביבנה', 'קבוצת יבנה', 'שפלה', 31.816, 34.724, 'ישיבת הסדר', 'עיון קלאסי ובקיאות', 'הרב אהרן פרידמן, הרב גבריאל סרף', '08-8562007', 'https://www.kby.org', 'שבו"שים ושבתות היכרות', 'הסדר (5 שנים) + כולל', 'אם ישיבות ההסדר, קמפוס כפרי פסטורלי ועיון עמוק.', [10,9,8,8,9]),
+      mkHI('hi-6', 'ישיבת אור עציון', 'מרכז שפירא', 'שפלה', 31.695, 34.712, 'ישיבת הסדר', 'תורת ארץ ישראל ואמונה', 'הרב שמעון לפיד', '08-8509811', 'https://www.oretzion.com', 'שבו"שים א׳-ה׳ בתיאום', 'הסדר (5 שנים)', 'ממשיכת דרכו של הרב חיים דרוקמן זצ"ל.', [9,8,9,9,9]),
+      mkHI('hi-7', 'ישיבת שעלבים', 'נוף איילון', 'שפלה', 31.869, 34.988, 'ישיבת הסדר', 'עיון ובקיאות מאוזנים', 'הרב מיכאל ימר', '08-9276500', 'https://www.shaalvim.co.il', 'שבו"שים א׳-ה׳ בתיאום', 'הסדר (5 שנים)', 'ישיבה ותיקה ומבוססת בלב הארץ.', [9,9,8,8,9]),
+      mkHI('hi-8', 'ישיבת ירוחם', 'ירוחם', 'דרום', 30.988, 34.931, 'ישיבת הסדר', 'תורת חיים, חסידות וקהילה', 'הרב אוריאל עיטם, הרב חיים וולפסון', '08-6589626', 'https://www.yhy.co.il', 'שבו"שים ושבתות היכרות בנגב', 'הסדר + שליחות קהילתית', 'שילוב נדיר של עיון, חסידות וחיבור עמוק לקהילת ירוחם.', [9,9,10,9,9]),
+      mkHI('hi-9', 'ישיבת ברכת משה (מעלה אדומים)', 'מעלה אדומים', 'יהודה ושומרון', 31.776, 35.299, 'ישיבת הסדר', 'תורת הרמב"ם ולמדנות בהירה', 'הרב חיים סבתו, הרב יצחק שילת', '02-5353655', 'https://www.ybm.org.il', 'שבו"שים א׳-ה׳ בתיאום', 'הסדר + הוצאת מעליות', 'למדנות בהירה בדרך הרמב"ם והראשונים.', [10,9,8,8,9]),
+      mkHI('hi-10', 'ישיבת קריית שמונה', 'קריית שמונה', 'צפון', 33.207, 35.570, 'ישיבת הסדר', 'אמונה, חלוציות וקהילה', 'הרב צפניה דרורי, הרב אריאל ברקאי', '04-6941585', 'https://www.yk8.org.il', 'שבו"שים בתיאום', 'הסדר קרבי + עשייה בצפון', 'ישיבה שורשית וחלוצית באצבע הגליל.', [9,8,9,9,8]),
+      mkHI('hi-11', 'ישיבת הגולן (חיספין)', 'חיספין', 'צפון', 32.849, 35.799, 'ישיבת הסדר', 'תורה, טבע וארץ ישראל', 'הרב יואל מנוביץ', '04-6763210', 'https://www.ygolan.org.il', 'שבו"שים ושבתות בגולן', 'הסדר קרבי (5 שנים)', 'מרחבי רמת הגולן, עמל תורה והכנה מצוינת לצה"ל.', [9,8,9,9,9]),
+      mkHI('hi-12', 'ישיבת עתניאל', 'עתניאל', 'יהודה ושומרון', 31.441, 35.025, 'ישיבת הסדר', 'חסידות, פנימיות ולמדנות', 'הרב רא"ם הכהן, הרב אלחנן שרלו', '02-9969560', 'https://www.otniel.org', 'שבו"שים כל השבוע בתיאום', 'הסדר (5 שנים)', 'בית מדרש תוסס ויצירתי המשלב למדנות וחסידות חיה.', [9,9,10,10,9]),
+      mkHI('hi-13', 'ישיבת שיח יצחק', 'אפרת', 'יהודה ושומרון', 31.653, 35.146, 'ישיבת הסדר', 'תורת הרב שג"ר, עיון וחסידות', 'הרב יאיר דרייפוס', '02-9932266', 'https://www.siach.org.il', 'שבו"שים א׳-ה׳ בתיאום', 'הסדר + מחקר תורני', 'עומק אינטלקטואלי, חסידות ושיח פתוח ברוח הרב שג"ר.', [9,10,9,9,8]),
+      mkHI('hi-14', 'ישיבת פתח תקווה', 'פתח תקווה', 'מרכז', 32.087, 34.887, 'ישיבת הסדר', 'עיון, אתיקה ופתיחות', 'הרב יובל שרלו, הרב מגן טובי', '03-9341242', 'https://www.ypt.co.il', 'שבו"שים א׳-ה׳ בתיאום', 'הסדר עירוני', 'למדנות רצינית לצד דיאלוג עם החברה הישראלית.', [9,9,9,9,8]),
+      mkHI('hi-15', 'ישיבת מעלות', 'מעלות-תרשיחא', 'צפון', 33.016, 35.271, 'ישיבת הסדר', 'תורה גואלת ואמונה', 'הרב יהושע ויצמן', '04-9975214', 'https://www.yeshivatmaalot.co.il', 'שבו"שים בגליל בתיאום', 'הסדר + קהילת אברכים', 'ישיבה ותיקה בגליל המערבי עם חיבור עמוק לכלל ישראל.', [9,8,9,9,8]),
+      mkHI('hi-16', 'ישיבת רמת גן', 'רמת גן', 'מרכז', 32.068, 34.824, 'משולב (הסדר / גבוהה)', 'חסידות, עבודת ה׳ ושליחות', 'הרב יהושע שפירא', '03-6774435', 'https://www.yrg.org.il', 'שבו"שים ושבתות התוועדות', 'הסדר / גבוהה עירוני', 'מגדלור של חסידות, ניגון ועבודת ה׳ בלב גוש דן.', [9,8,10,9,8]),
+      mkHI('hi-17', 'ישיבת שדרות', 'שדרות', 'דרום', 31.525, 34.596, 'ישיבת הסדר', 'אמונה, חוסן ושליחות', 'הרב דוד פנדל', '08-6899441', 'https://www.yeshivasderot.org', 'שבו"שים כל השבוע בתיאום', 'הסדר קרבי + קהילה', 'סמל של חוסן ותורה חיה בעוטף עזה.', [9,8,10,9,9]),
+      mkHI('hi-18', 'ישיבת אורות שאול', 'תל אביב', 'מרכז', 32.062, 34.777, 'ישיבת הסדר', 'עיון, חסידות ודיאלוג עירוני', 'הרב תמיר גרנות, הרב יובל שרלו, הרב איתמר אלדר', '03-6872233', 'https://www.orots.org.il', 'שבו"שים בתל אביב בתיאום', 'הסדר עירוני', 'בית מדרש עמוק ותוסס בלב תל אביב.', [9,9,9,9,8]),
+      mkHI('hi-19', 'ישיבת שבות ישראל', 'אפרת', 'יהודה ושומרון', 31.651, 35.150, 'ישיבת הסדר', 'גמרא, תנ"ך ואהבת הארץ', 'הרב יהושע גולדשמידט', '02-9931122', 'https://www.shvut.org', 'שבו"שים באפרת בתיאום', 'הסדר (5 שנים)', 'ישיבת הסדר משפחתית וחמה באפרת.', [9,8,9,9,9]),
+      mkHI('hi-20', 'ישיבת מעלה גלבוע', 'מעלה גלבוע', 'צפון', 32.476, 35.417, 'ישיבת הסדר', 'תורה, עבודה ופתיחות', 'הרב דוד ביגמן, הרב יהודה גלעד', '04-6071122', 'https://www.maalegilboa.org', 'שבו"שים בגלבוע בתיאום', 'הסדר (הקיבוץ הדתי)', 'ישיבת הקיבוץ הדתי על הר הגלבוע, חשיבה פתוחה וקהילתיות.', [9,9,9,9,9]),
+      mkHI('hi-21', 'ישיבת בני דוד (עלי)', 'עלי', 'יהודה ושומרון', 32.071, 35.264, 'משולב (הסדר / גבוהה)', 'אמונה, מידות ומנהיגות', 'הרב אלי סדן, הרב יגאל לוינשטיין, הרב אוהד תירוש', '02-9941855', 'https://www.bneidavid.org', 'שבועות היכרות בתיאום', 'גבוהה / תוכנית אמונה ומנהיגות', 'בניין אישיות אמונית והכנה עמוקה לשירות פיקודי.', [9,9,9,9,9]),
+      mkHI('hi-22', 'ישיבת מצפה יריחו', 'מצפה יריחו', 'יהודה ושומרון', 31.815, 35.401, 'ישיבה גבוהה', 'גמרא, אמונה וגדלות בתורה', 'הרב שבתי סבתו', '02-5352211', 'https://www.yeshivatmitzpe.org.il', 'שבו"שים א׳-ה׳ בתיאום', 'ישיבה גבוהה (מסלול מלא)', 'לימוד גמרא בשיטת הרב שבתי סבתו עם בקיאות ועיון.', [10,9,8,9,8]),
+      mkHI('hi-23', 'ישיבת אלון מורה', 'אלון מורה', 'יהודה ושומרון', 32.240, 35.331, 'ישיבה גבוהה', 'תורת הרב קוק והתיישבות', 'הרב אליקים לבנון', '02-9941122', 'https://www.yeshiva.org.il', 'שבו"שים בשומרון בתיאום', 'ישיבה גבוהה', 'ישיבה גבוהה מרכזית בלב השומרון.', [10,8,9,9,8]),
+      mkHI('hi-24', 'ישיבת צפת', 'צפת', 'צפון', 32.965, 35.496, 'ישיבת הסדר', 'חסידות, פנימיות וניגון', 'הרב אייל יעקובוביץ', '04-6923232', 'https://www.yeshivatzfat.org', 'שבו"שים ושבתות בצפת', 'הסדר (5 שנים)', 'אווירת קודש צפתית, פנימיות התורה וגיבוש.', [9,8,10,9,8]),
+      mkHI('hi-25', 'ישיבת עכו', 'עכו', 'צפון', 32.927, 35.081, 'ישיבת הסדר', 'תורה, קהילה ושליחות', 'הרב יוסי שטרן', '04-9911122', 'https://www.yeshivatakko.org', 'שבו"שים בעכו בתיאום', 'הסדר + גרעין תורני', 'בית מדרש חם ומעורב בחיי העיר עכו.', [9,8,9,9,8]),
+      mkHI('hi-26', 'ישיבת אילת (איילת השחר)', 'אילת', 'דרום', 29.557, 34.951, 'ישיבת הסדר', 'שליחות, אמונה ואחווה', 'הרב יוסף חדד', '08-6371122', 'https://www.ayelet.org.il', 'שבו"שים באילת בתיאום', 'הסדר (5 שנים)', 'ישיבת ההסדר הדרומית ביותר בישראל.', [9,8,10,9,8]),
+      mkHI('hi-27', 'ישיבת נהריה', 'נהריה', 'צפון', 33.005, 35.095, 'ישיבת הסדר', 'תורה וקהילה בצפון', 'הרב ישעיהו מייטליס', '04-9925566', 'https://www.yeshivatnahariya.org', 'שבו"שים בנהריה בתיאום', 'הסדר עירוני', 'חיבור עמוק של תורה וקהילה בגליל המערבי.', [9,8,9,9,8]),
+      mkHI('hi-28', 'ישיבת שירת משה (יפו)', 'תל אביב-יפו', 'מרכז', 32.050, 34.756, 'ישיבת הסדר', 'חסידות, קהילה ושליחות', 'הרב אליהו מאלי', '03-6811122', 'https://www.yeshivatjaffa.org', 'שבו"שים ביפו בתיאום', 'הסדר עירוני', 'ישיבת הסדר תוססת בלב יפו.', [9,8,9,9,8]),
+      mkHI('hi-29', 'ישיבת אבינועם (תפוח)', 'כפר תפוח', 'יהודה ושומרון', 32.111, 35.249, 'משולב (הסדר / גבוהה)', 'אמונה, חסידות והתיישבות', 'הרב דוד אמיתי', '03-9065544', 'https://www.yeshiva.org.il', 'שבו"שים בשומרון בתיאום', 'הסדר / גבוהה', 'ישיבה חמה ומשפחתית בשומרון.', [9,8,9,9,8]),
+      mkHI('hi-30', 'ישיבת חולון', 'חולון', 'מרכז', 32.015, 34.779, 'ישיבת הסדר', 'תורה, קהילה ושליחות עירונית', 'הרב אלעזר אהרונסון', '03-5011122', 'https://www.yeshiva.org.il', 'שבו"שים בחולון בתיאום', 'הסדר עירוני', 'בית מדרש חם ומאיר פנים בלב חולון.', [9,8,9,9,8]),
+      mkHI('hi-31', 'ישיבת אשקלון', 'אשקלון', 'דרום', 31.669, 34.571, 'ישיבת הסדר', 'תורה, אמונה וקהילה', 'הרב אבינועם הורביץ', '08-6721122', 'https://www.yeshiva.org.il', 'שבו"שים באשקלון בתיאום', 'הסדר עירוני', 'ישיבת הסדר קהילתית ומשפחתית באשקלון.', [9,8,9,9,8])
+    ];
+
+    // =========================================================================
+    // 2. DEFAULT QUESTION BANKS (20 CLOSED MULTI-SELECT + 4 OPEN PER MODE)
+    // =========================================================================
+    const DEFAULT_QUESTIONS = {
+      highschool: {
+        closed: [
+          { id: 'hsc1', cat: 'סוג פנימייה', q: 'איזו מסגרת פנימייתית מתאימה לך? (ניתן לבחור יותר מאחת)', opts: [
+            { label: 'פנימייה מלאה ומגובשת', tag: 'פנימייה מלאה' },
+            { label: 'חצי פנימייה (חוזרים הביתה בערב)', tag: 'חצי פנימייה' },
+            { label: 'גמיש — פנימייה או חצי פנימייה', tag: 'פנימייה / חצי פנימייה' }
+          ]},
+          { id: 'hsc2', cat: 'אזור בארץ', q: 'באילו אזורים בארץ היית רוצה ללמוד?', opts: [
+            { label: 'צפון וגולן', tag: 'צפון' },
+            { label: 'מרכז ושרון', tag: 'מרכז' },
+            { label: 'שפלה', tag: 'שפלה' },
+            { label: 'ירושלים', tag: 'ירושלים' },
+            { label: 'יהודה ושומרון', tag: 'יהודה ושומרון' },
+            { label: 'דרום ונגב', tag: 'דרום' }
+          ]},
+          { id: 'hsc3', cat: 'מגמות בגרות', q: 'אילו מגמות לימוד הכי מושכות אותך?', opts: [
+            { label: 'פיזיקה, סייבר ומדעי המחשב', tag: 'פיזיקה' },
+            { label: 'ביולוגיה, כימיה וביוטכנולוגיה', tag: 'ביולוגיה' },
+            { label: 'חקלאות, שטח, סביבה וארץ ישראל', tag: 'חקלאות' },
+            { label: 'מוזיקה, יצירה, קולנוע ודיפלומטיה', tag: 'מוזיקה' }
+          ]},
+          { id: 'hsc4', cat: 'אווירה תורנית', q: 'איזה אופי תורני מדבר אליך ביותר?', opts: [
+            { label: 'תורנית-ישיבתית מעמיקה (דגש חזק על גמרא)', tag: 'ישיבתית' },
+            { label: 'חסידות, ניגון, יצירה ושיח פנימי', tag: 'חסידות' },
+            { label: 'תורנית-מדעית מאוזנת', tag: 'מדעית' },
+            { label: 'טבע, שטח, התיישבות וחיבור לארץ', tag: 'שטח' }
+          ]},
+          { id: 'hsc5', cat: 'סביבה פיזית', q: 'איזו סביבת לימודים עושה לך טוב?', opts: [
+            { label: 'קמפוס כפרי ירוק או מושב', tag: 'כפרית' },
+            { label: 'עיר מרכזית ונגישה', tag: 'מרכז' },
+            { label: 'הרים, מדבר או גולן', tag: 'גולן' }
+          ]},
+          { id: 'hsc6', cat: 'יחס אישי', q: 'מה חשוב לך בקשר עם הר"מים והמדריכים?', opts: [
+            { label: 'שיח פתוח בגובה העיניים', tag: 'משפחתית' },
+            { label: 'ליווי רגשי וחברתי צמוד', tag: 'ערכית' },
+            { label: 'דמויות תורניות מאתגרות', tag: 'תורנית' }
+          ]},
+          { id: 'hsc7', cat: 'רמה לימודית', q: 'איזה עומס לימודי מתאים לך?', opts: [
+            { label: 'מצוינות גבוהה (5 יח"ל, סייבר/אקדמיה)', tag: 'מצוינות' },
+            { label: 'בגרות מלאה וטובה בקצב מאוזן', tag: 'מאוזן' },
+            { label: 'שילוב עשייה, שטח או מוזיקה לצד בגרות', tag: 'יצירה' }
+          ]},
+          { id: 'hsc8', cat: 'חיי חברה ופנאי', q: 'מה הכי כיף לך לעשות אחרי שעות הלימודים?', opts: [
+            { label: 'טיולי שטח, מדורות וחקלאות', tag: 'שטח' },
+            { label: 'מוזיקה, להקה ויצירה', tag: 'מוזיקה' },
+            { label: 'ספורט, כדורסל וחבר׳ה בפנימייה', tag: 'פנימייה' },
+            { label: 'חברותא ולימוד בבית המדרש', tag: 'גמרא' }
+          ]},
+          { id: 'hsc9', cat: 'רשת חינוכית', q: 'האם יש רשת חינוכית מועדפת עליך?', opts: [
+            { label: 'מרכז ישיבות בני עקיבא (יב"ע)', tag: 'יב"ע' },
+            { label: 'רשת אמי"ת', tag: 'אמי"ת' },
+            { label: 'רשת צביה / נעם', tag: 'צביה' },
+            { label: 'ישיבה עצמאית / אור תורה סטון', tag: 'מקור חיים' }
+          ]},
+          { id: 'hsc10', cat: 'שבתות ישיבה', q: 'איך נראית שבת ישיבה חלומית?', opts: [
+            { label: 'שירה אדירה, ניגונים והתוועדויות', tag: 'חסידות' },
+            { label: 'תפילה רצינית ושיעורי תורה', tag: 'תורנית' },
+            { label: 'גיבוש חברתי, טיולים ופעילויות', tag: 'קהילתית' }
+          ]},
+          { id: 'hsc11', cat: 'גודל כיתה וישיבה', q: 'מה הגודל המתאים לך?', opts: [
+            { label: 'גדולה עם המון מגמות וחוגים', tag: 'מדעית' },
+            { label: 'בינונית ומאוזנת', tag: 'ערכית' },
+            { label: 'קטנה ומשפחתית שכולם מכירים', tag: 'משפחתית' }
+          ]},
+          { id: 'hsc12', cat: 'שילוב אקדמיה', q: 'האם מעניין אותך מסלול אקדמי כבר בתיכון?', opts: [
+            { label: 'כן, מאוד! (כמו תורה ומדע / סייבר)', tag: 'מדעית' },
+            { label: 'מעדיף להתמקד בבגרות רגילה וחיי חברה', tag: 'ערכית' }
+          ]},
+          { id: 'hsc13', cat: 'מעורבות חברתית', q: 'עד כמה חשובה לך התנדבות בקהילה?', opts: [
+            { label: 'חשובה מאוד – חלק מרכזי מהשבוע', tag: 'קהילתית' },
+            { label: 'במידה מאוזנת בפרויקטים מיוחדים', tag: 'ערכית' }
+          ]},
+          { id: 'hsc14', cat: 'סגנון משמעת', q: 'איזו מסגרת עוזרת לך לפרוח?', opts: [
+            { label: 'מסגרת מסודרת וברורה', tag: 'תורנית' },
+            { label: 'אמון, חופש בחירה ואחריות אישית', tag: 'יצירה' }
+          ]},
+          { id: 'hsc15', cat: 'כיוון אחרי י"ב', q: 'לאן אתה רואה את עצמך ממשיך אחרי התיכון?', opts: [
+            { label: 'ישיבה גבוהה או ישיבת הסדר', tag: 'תורנית' },
+            { label: 'מכינה קדם צבאית ושירות קרבי', tag: 'שטח' },
+            { label: 'עתודה טכנולוגית / אקדמית', tag: 'מדעית' }
+          ]},
+          { id: 'hsc16', cat: 'נגישות ותחבורה', q: 'עד כמה חשובה לך קרבה לבית?', opts: [
+            { label: 'חשוב לי לחזור הביתה כל יום (חצי פנימייה)', tag: 'חצי פנימייה' },
+            { label: 'מוכן לנסוע רחוק בשביל פנימייה מיוחדת', tag: 'פנימייה מלאה' }
+          ]},
+          { id: 'hsc17', cat: 'תפילה', q: 'איזו תפילה מדברת אל הלב שלך?', opts: [
+            { label: 'תפילה עם שירה ונגינה', tag: 'מוזיקה' },
+            { label: 'תפילה מסודרת ומכובדת', tag: 'תורנית' }
+          ]},
+          { id: 'hsc18', cat: 'עבודת כפיים ושטח', q: 'מה היחס שלך לעבודת אדמה ומלאכה?', opts: [
+            { label: 'אוהב מאוד! (רגבים, חיצים, סוסיא)', tag: 'חקלאות' },
+            { label: 'מעדיף כיתה ומעבדות', tag: 'מדעית' }
+          ]},
+          { id: 'hsc19', cat: 'חוגי ערב', q: 'אילו חוגים היית רוצה בערב?', opts: [
+            { label: 'ספורט וכושר', tag: 'פנימייה' },
+            { label: 'רובוטיקה ותכנות', tag: 'סייבר' },
+            { label: 'מוזיקה ואמנות', tag: 'מוזיקה' }
+          ]},
+          { id: 'hsc20', cat: 'הערך המוביל', q: 'מה הערך הכי חשוב לך בישיבה?', opts: [
+            { label: 'גדלות בתורה ואמונה', tag: 'תורנית' },
+            { label: 'מצוינות מדעית ולימודית', tag: 'מדעית' },
+            { label: 'משפחתיות, חום ושמחה', tag: 'משפחתית' }
+          ]}
+        ],
+        open: [
+          { id: 'hso1', q: 'מה הכי מרגש אותך במעבר לישיבה התיכונית (פנימייה או חצי פנימייה)?', placeholder: 'כתוב במילים שלך על הציפיות, החברים והאווירה...' },
+          { id: 'hso2', q: 'אילו תחביבים או כישרונות אישיים היית רוצה לפתח בישיבה?', placeholder: 'מוזיקה, ספורט, רובוטיקה, טיולים, גמרא...' },
+          { id: 'hso3', q: 'ממה אתה חושש או מה חשוב לך ש*לא* יהיה בישיבה?', placeholder: 'לדוגמה: לחץ מוגזם, מרחק מהבית, חוסר יחס אישי...' },
+          { id: 'hso4', q: 'ספר בקצרה על עצמך ועל מה שההורים ואתה מחפשים יחד.', placeholder: 'כל פרט שיעזור ל-AI לדייק את ההמלצה עבורך...' }
+        ]
+      },
+      higher: {
+        closed: [
+          { id: 'hic1', cat: 'מסלול', q: 'איזה מסלול לימוד ושירות מדבר אליך? (בחירה מרובה)', opts: [
+            { label: 'ישיבת הסדר (5 שנים)', tag: 'ישיבת הסדר' },
+            { label: 'ישיבה גבוהה', tag: 'ישיבה גבוהה' },
+            { label: 'מסלול משולב (הסדר / גבוהה)', tag: 'משולב' }
+          ]},
+          { id: 'hic2', cat: 'סגנון לימוד', q: 'מהו סגנון הלימוד בבית המדרש שהכי מושך אותך?', opts: [
+            { label: 'עיון למדני מעמיק וחקירות', tag: 'למדנות' },
+            { label: 'חסידות, פנימיות התורה וניגון', tag: 'חסידות' },
+            { label: 'תורת הרב קוק, אמונה וגאולה', tag: 'אמונה' },
+            { label: 'תנ"ך, מחשבה ודיאלוג עם החיים', tag: 'תנ"ך' }
+          ]},
+          { id: 'hic3', cat: 'אזור בארץ', q: 'באילו אזורים בארץ תרצה ללמוד?', opts: [
+            { label: 'ירושלים', tag: 'ירושלים' },
+            { label: 'יהודה ושומרון', tag: 'יהודה ושומרון' },
+            { label: 'מרכז ושפלה', tag: 'מרכז' },
+            { label: 'צפון וגולן', tag: 'צפון' },
+            { label: 'דרום ונגב', tag: 'דרום' }
+          ]},
+          { id: 'hic4', cat: 'חיבור לקהילה', q: 'איזה קשר תרצה עם הקהילה והעיר שסביב הישיבה?', opts: [
+            { label: 'שליחות חברתית ומעורבות עירונית גבוהה', tag: 'קהילה' },
+            { label: 'התמקדות מלאה בתוך בית המדרש', tag: 'גבוהה' },
+            { label: 'שילוב מאוזן', tag: 'הסדר' }
+          ]},
+          { id: 'hic5', cat: 'אווירת תפילה ושבת', q: 'איך נראית התפילה והשבת האידיאלית שלך?', opts: [
+            { label: 'שירה אדירה, ניגונים והתוועדויות', tag: 'חסידות' },
+            { label: 'תפילה מרוכזת, שקטה ומכובדת', tag: 'עיון' },
+            { label: 'אווירה משפחתית וחמה', tag: 'משפחתית' }
+          ]},
+          { id: 'hic6', cat: 'סביבה', q: 'איפה הכי כיף לקום בבוקר בישיבה?', opts: [
+            { label: 'קמפוס כפרי/הררי שקט', tag: 'גולן' },
+            { label: 'לב העיר הגדולה (ת"א, רמת גן, פ"ת, ירושלים)', tag: 'עירוני' },
+            { label: 'מדבר ונגב', tag: 'דרום' }
+          ]},
+          { id: 'hic7', cat: 'גודל בית המדרש', q: 'איזה גודל בית מדרש מתאים לך?', opts: [
+            { label: 'גדול ותוסס (300+ תלמידים)', tag: 'מרכז הרב' },
+            { label: 'בינוני ומאוזן', tag: 'הסדר' },
+            { label: 'קטן ואינטימי', tag: 'משפחתית' }
+          ]},
+          { id: 'hic8', cat: 'הכנה לצבא', q: 'איזו הכנה לשירות הצבאי חשובה לך?', opts: [
+            { label: 'כושר קרבי, פיקוד ומנהיגות', tag: 'מנהיגות' },
+            { label: 'בניין רוחני ואמוני עמוק', tag: 'אמונה' }
+          ]},
+          { id: 'hic9', cat: 'קשר עם רבנים', q: 'איזה קשר אתה מחפש עם הר"מים?', opts: [
+            { label: 'קרוב, אישי ופתוח', tag: 'חסידות' },
+            { label: 'שיעורים למדניים מעמיקים', tag: 'למדנות' }
+          ]},
+          { id: 'hic10', cat: 'פתיחות ויצירה', q: 'מה היחס שלך לפתיחות תרבותית ויצירה?', opts: [
+            { label: 'חשוב לי שיח פתוח, ספרות ויצירה', tag: 'פתיחות' },
+            { label: 'מעדיף עולם תורני ממוקד', tag: 'גדלות בתורה' }
+          ]},
+          { id: 'hic11', cat: 'לימוד הלכה', q: 'האם מעניין אותך לימוד הלכה למעשה ומבחני רבנות?', opts: [
+            { label: 'כן, מאוד', tag: 'הלכה' },
+            { label: 'פחות בשלב הזה', tag: 'הסדר' }
+          ]},
+          { id: 'hic12', cat: 'תורת הרמב"ם', q: 'האם דרך לימוד בהירה בשיטת הרמב"ם מדברת אליך?', opts: [
+            { label: 'כן! (כמו מעלה אדומים)', tag: 'הרמב"ם' },
+            { label: 'מעדיף עיון קלאסי / חסידות', tag: 'עיון' }
+          ]},
+          { id: 'hic13', cat: 'שליחות בפריפריה', q: 'האם מושך אותך לחזק את הצפון או הדרום?', opts: [
+            { label: 'כן! (ירוחם, שדרות, קריית שמונה, מעלות, צפת)', tag: 'שליחות' },
+            { label: 'מעדיף מרכז או ירושלים/יו"ש', tag: 'מרכז' }
+          ]},
+          { id: 'hic14', cat: 'סדר יום', q: 'איך אתה מתנהל בסדר יום?', opts: [
+            { label: 'אוהב מסגרת ברורה ומחייבת', tag: 'גבוהה' },
+            { label: 'אוהב עצמאות ואחריות אישית', tag: 'פתיחות' }
+          ]},
+          { id: 'hic15', cat: 'שיעורי אמונה', q: 'אילו שיעורי אמונה הכי מרתקים אותך?', opts: [
+            { label: 'כתבי הרב קוק', tag: 'הרב קוק' },
+            { label: 'רבי נחמן, הרב שג"ר וחסידות', tag: 'חסידות' },
+            { label: 'מחשבת ישראל ופילוסופיה', tag: 'פתיחות' }
+          ]},
+          { id: 'hic16', cat: 'בקיאות מול עיון', q: 'מה היחס המועדף עליך בגמרא?', opts: [
+            { label: 'עיון עמוק בסוגיה', tag: 'עיון' },
+            { label: 'שילוב שווה של עיון ובקיאות', tag: 'בקיאות' }
+          ]},
+          { id: 'hic17', cat: 'אופי החבר׳ה', q: 'איזו אווירה חברתית מתאימה לך?', opts: [
+            { label: 'חבר׳ה מגובשים, טיולים וצחוקים', tag: 'קהילה' },
+            { label: 'רצינות, עומק ושיחות נפש', tag: 'אמונה' }
+          ]},
+          { id: 'hic18', cat: 'תנאי קמפוס', q: 'עד כמה חשובים לך תנאי קמפוס ופנימייה מרווחים?', opts: [
+            { label: 'חשוב מאוד', tag: 'הר עציון' },
+            { label: 'העיקר האווירה והאנשים', tag: 'שליחות' }
+          ]},
+          { id: 'hic19', cat: 'לימוד תנ"ך', q: 'איזה מקום תופס לימוד התנ"ך אצלך?', opts: [
+            { label: 'מרכזי מאוד!', tag: 'תנ"ך' },
+            { label: 'משני לגמרא ולאמונה', tag: 'גמרא' }
+          ]},
+          { id: 'hic20', cat: 'מטרה בשיעור א׳', q: 'מה המטרה המרכזית שלך בשיעור א׳?', opts: [
+            { label: 'להפוך לבן תורה ולמדן', tag: 'למדנות' },
+            { label: 'להתחבר לה׳ מתוך שמחה ופנימיות', tag: 'חסידות' },
+            { label: 'לבנות זהות אמונית ושליחות', tag: 'אמונה' }
+          ]}
+        ],
+        open: [
+          { id: 'hio1', q: 'מה הכי מושך ומרגש אותך לקראת הכניסה לישיבה?', placeholder: 'כתוב בחופשיות על הציפיות שלך משיעור א׳...' },
+          { id: 'hio2', q: 'האם יש רבנים, ספרים או הוגים שמשפיעים עליך במיוחד?', placeholder: 'הרב קוק, הרב שג"ר, רבי נחמן, הרמב"ם, הרב רא"ם...' },
+          { id: 'hio3', q: 'ממה אתה חושש או מה חשוב לך ש*לא* יהיה בישיבה?', placeholder: 'לדוגמה: לחץ חברתי, סגירות, או חוסר מסגרת...' },
+          { id: 'hio4', q: 'ספר בכמה מילים על עצמך ועל החלום שלך לשנים הקרובות.', placeholder: 'תחביבים, תוכניות בצבא, שאיפות רוחניות...' }
+        ]
+      }
+    };
+
+    const DEFAULT_SITE_SETTINGS = {
+      brandTitle: 'מצפן הישיבות AI',
+      heroTitleHS: 'למצוא את הישיבה התיכונית המדויקת עבורך',
+      heroSubHS: 'סנן לפי פנימייה מלאה או חצי פנימייה, אזור בארץ וסגנון לימוד, חקור על מפת ישראל, או בחר מבין 4 שאלוני AI חכמים עם בחירה מרובה.',
+      heroTitleHI: 'למצוא את בית המדרש שבו הלב והראש נפגשים',
+      heroSubHI: 'השווה בין עשרות ישיבות הסדר וישיבות גבוהות מכל הארץ, גלה מועדי שבו"שים, חקור על המפה וקבל המלצת AI אישית.',
+      announcement: '',
+      contactLink: 'mailto:yhwdhwysmn@gmail.com'
+    };
+
+    // =========================================================================
+    // 3. APPLICATION STATE & PERSISTENCE (FIREBASE + LOCALSTORAGE FALLBACK)
+    // =========================================================================
+    const STORAGE_KEY = 'yeshiva_compass_v2_state';
+    let appState = {
+      mode: 'highschool',
+      adminPassword: '1321',
+      siteSettings: deepClone(DEFAULT_SITE_SETTINGS),
+      yeshivas: [...deepClone(DEFAULT_HIGH_SCHOOLS), ...deepClone(DEFAULT_HIGHER_YESHIVOT)],
+      questions: deepClone(DEFAULT_QUESTIONS),
+      compare: { highschool: ['hs-16', 'hs-20', 'hs-45'], higher: ['hi-4', 'hi-12', 'hi-8'] },
+      planner: { highschool: [], higher: [] }
+    };
+
+    let isAdmin = false;
+    let activeTab = 'directory';
+    let selectedBoardingFilter = 'all';
+    let leafletMap = null;
+    let leafletLayerGroup = null;
+    let regionLayerGroup = null;
+    let activeMapRegion = 'all';
+    let isMapFullscreen = false;
+    let compareChartInstance = null;
+    let currentAdminTab = 'yeshivas';
+
+    // Quiz runtime state
+    let quizState = {
+      active: false,
+      title: '',
+      steps: [],
+      index: 0,
+      answers: {}
+    };
+
+    // Advisor chat state
+    let advisorMessages = [];
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+      if (window.__cloudStore && window.__cloudStore.ready) {
+        window.__cloudStore.saveState(appState);
+      }
+    }
+
+    function mergeLoadedState(parsed) {
+      if (!parsed || typeof parsed !== 'object') return;
+      if (parsed.mode === 'highschool' || parsed.mode === 'higher') appState.mode = parsed.mode;
+      if (typeof parsed.adminPassword === 'string' && parsed.adminPassword.length > 0) appState.adminPassword = parsed.adminPassword;
+      if (parsed.siteSettings && typeof parsed.siteSettings === 'object') {
+        appState.siteSettings = { ...deepClone(DEFAULT_SITE_SETTINGS), ...parsed.siteSettings };
+        if (appState.siteSettings.contactLink === 'mailto:info@yeshivacompass.co.il') {
+          appState.siteSettings.contactLink = 'mailto:yhwdhwysmn@gmail.com';
+        }
+      }
+      if (Array.isArray(parsed.yeshivas) && parsed.yeshivas.length > 0) {
+        appState.yeshivas = parsed.yeshivas;
+      }
+      if (parsed.questions && parsed.questions.highschool && parsed.questions.higher) {
+        appState.questions = parsed.questions;
+      }
+      if (parsed.compare && typeof parsed.compare === 'object') {
+        appState.compare = {
+          highschool: Array.isArray(parsed.compare.highschool) ? parsed.compare.highschool : [],
+          higher: Array.isArray(parsed.compare.higher) ? parsed.compare.higher : []
+        };
+      }
+      if (parsed.planner && typeof parsed.planner === 'object') {
+        appState.planner = {
+          highschool: Array.isArray(parsed.planner.highschool) ? parsed.planner.highschool : [],
+          higher: Array.isArray(parsed.planner.higher) ? parsed.planner.higher : []
+        };
+      }
+    }
+
+    async function loadInitialState() {
+      try {
+        const localRaw = localStorage.getItem(STORAGE_KEY);
+        if (localRaw) {
+          mergeLoadedState(JSON.parse(localRaw));
+        }
+      } catch (e) {}
+
+      if (window.__cloudStore) {
+        const ok = await window.__cloudStore.init();
+        if (ok) {
+          const cloudData = await window.__cloudStore.loadState();
+          if (cloudData && cloudData.json) {
+            try {
+              mergeLoadedState(JSON.parse(cloudData.json));
+            } catch (e) {}
+          }
+        }
+      }
+    }
+
+    function applySiteSettings() {
+      const s = appState.siteSettings;
+      const title = s.brandTitle || DEFAULT_SITE_SETTINGS.brandTitle;
+      const brandEl = document.getElementById('site-brand-title');
+      const footerEl = document.getElementById('footer-brand-title');
+      if (brandEl) brandEl.textContent = title;
+      if (footerEl) footerEl.textContent = title;
+      document.title = `השוואת ישיבות | ${title} - ישיבות תיכוניות, הסדר וגבוהות`;
+
+      const annBar = document.getElementById('announcement-bar');
+      const annTxt = document.getElementById('announcement-text');
+      if (annBar && annTxt) {
+        if (s.announcement && s.announcement.trim()) {
+          annTxt.textContent = s.announcement.trim();
+          annBar.classList.remove('hidden');
+        } else {
+          annBar.classList.add('hidden');
+        }
+      }
+
+      const contactEl = document.getElementById('footer-contact-link');
+      if (contactEl) {
+        const link = s.contactLink || 'mailto:yhwdhwysmn@gmail.com';
+        contactEl.href = link;
+        if (link.startsWith('mailto:')) {
+          const emailAddr = link.replace(/^mailto:/i, '');
+          contactEl.textContent = `צור קשר / עדכון פרטים (${emailAddr})`;
+        } else {
+          contactEl.textContent = 'צור קשר / עדכון פרטים';
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. MODE & TAB NAVIGATION
+    // =========================================================================
+    function setAppMode(mode) {
+      appState.mode = mode === 'higher' ? 'higher' : 'highschool';
+      selectedBoardingFilter = 'all';
+      activeMapRegion = 'all';
+      saveState();
+
+      const isHS = appState.mode === 'highschool';
+      const btnHS = document.getElementById('btn-mode-highschool');
+      const btnHI = document.getElementById('btn-mode-higher');
+      const modePill = document.getElementById('mode-pill');
+      const logoBox = document.getElementById('brand-logo-box');
+      const heroBanner = document.getElementById('hero-banner');
+      const heroBadge = document.getElementById('hero-badge-text');
+      const heroTitle = document.getElementById('hero-title');
+      const heroSub = document.getElementById('hero-subtitle');
+      const quizPill = document.getElementById('quiz-mode-pill');
+      const advSub = document.getElementById('advisor-subtitle');
+
+      if (btnHS && btnHI) {
+        btnHS.className = isHS
+          ? 'flex-1 lg:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-emerald-700 text-white shadow'
+          : 'flex-1 lg:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-700 hover:bg-white/80';
+        btnHI.className = !isHS
+          ? 'flex-1 lg:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-indigo-700 text-white shadow'
+          : 'flex-1 lg:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-700 hover:bg-white/80';
+      }
+
+      if (modePill) {
+        modePill.textContent = isHS ? 'תיכוניות' : 'הסדר וגבוהות';
+        modePill.className = isHS
+          ? 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300'
+          : 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-300';
+      }
+
+      if (logoBox) {
+        logoBox.className = isHS
+          ? 'w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-700 to-teal-900 flex items-center justify-center text-white shadow-md'
+          : 'w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-700 to-slate-900 flex items-center justify-center text-white shadow-md';
+      }
+
+      if (heroBanner) {
+        heroBanner.className = isHS
+          ? 'rounded-3xl p-6 sm:p-8 text-white shadow-lg bg-gradient-to-l from-emerald-950 via-emerald-800 to-teal-900'
+          : 'rounded-3xl p-6 sm:p-8 text-white shadow-lg bg-gradient-to-l from-slate-950 via-indigo-900 to-blue-950';
+      }
+
+      if (heroBadge) {
+        heroBadge.textContent = isHS
+          ? '🏫 מאגר מלא: ישיבות תיכוניות פנימייתיות וחצי פנימייה'
+          : '📜 מאגר מלא: ישיבות הסדר, ישיבות גבוהות ומסלולים משולבים';
+      }
+      if (heroTitle) heroTitle.textContent = isHS ? appState.siteSettings.heroTitleHS : appState.siteSettings.heroTitleHI;
+      if (heroSub) heroSub.textContent = isHS ? appState.siteSettings.heroSubHS : appState.siteSettings.heroSubHI;
+      if (quizPill) {
+        quizPill.textContent = isHS ? 'שאלוני AI מותאמים לישיבות תיכוניות' : 'שאלוני AI מותאמים לישיבות הסדר וגבוהות';
+        quizPill.className = isHS
+          ? 'inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-900'
+          : 'inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-100 text-indigo-900';
+      }
+      if (advSub) {
+        advSub.textContent = isHS
+          ? 'מכיר את כל מאגר הישיבות התיכוניות — שאל על פנימיות, מגמות וראיונות קבלה'
+          : 'מכיר את כל מאגר ישיבות ההסדר והגבוהות — שאל על שבו"שים, רבנים וסגנונות לימוד';
+      }
+
+      const searchEl = document.getElementById('filter-search');
+      const regionEl = document.getElementById('filter-region');
+      if (searchEl) searchEl.value = '';
+      if (regionEl) regionEl.value = 'all';
+
+      populateStyleDropdown();
+      renderQuickTypeBar();
+      renderDirectory();
+      updateBadgesAndFloatingBar();
+      exitQuizToSelector();
+      resetAdvisor();
+
+      if (activeTab === 'map') initOrUpdateMap();
+      if (activeTab === 'compare') renderCompare();
+      if (activeTab === 'planner') renderPlanner();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.app-section').forEach(sec => sec.classList.add('hidden'));
+      const targetSec = document.getElementById(`section-${tab}`);
+      if (targetSec) targetSec.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isCurrent = btn.id === `tab-${tab}`;
+        const hasFlex = btn.id === 'tab-compare' || btn.id === 'tab-planner';
+        btn.className = `nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition ${hasFlex ? 'flex items-center gap-1.5 ' : ''}${isCurrent ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'}`;
+      });
+
+      updateBadgesAndFloatingBar();
+      if (tab === 'map') initOrUpdateMap();
+      if (tab === 'compare') renderCompare();
+      if (tab === 'planner') renderPlanner();
+      if (tab === 'advisor' && advisorMessages.length === 0) resetAdvisor();
+    }
+
+    // =========================================================================
+    // 5. DIRECTORY, FILTERS & DETAILS MODAL
+    // =========================================================================
+    function getModeYeshivas() {
+      return appState.yeshivas.filter(y => y.mode === appState.mode);
+    }
+
+    function getYeshivaById(id) {
+      return appState.yeshivas.find(y => y.id === id) || null;
+    }
+
+    function getFilteredYeshivas() {
+      const search = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+      const region = document.getElementById('filter-region')?.value || 'all';
+      const style = document.getElementById('filter-style')?.value || 'all';
+
+      return getModeYeshivas().filter(y => {
+        if (selectedBoardingFilter !== 'all' && y.boardingType !== selectedBoardingFilter) return false;
+        if (region !== 'all' && y.region !== region) return false;
+        if (style !== 'all' && y.style !== style) return false;
+        if (search) {
+          const hay = `${y.name} ${y.city} ${y.region} ${y.boardingType} ${y.style} ${y.roshYeshiva} ${y.tracks} ${y.description}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+    }
+
+    function onFiltersChanged() {
+      renderDirectory();
+      if (activeTab === 'map') renderLeafletMarkers();
+    }
+
+    function resetFilters() {
+      selectedBoardingFilter = 'all';
+      const searchEl = document.getElementById('filter-search');
+      const regionEl = document.getElementById('filter-region');
+      const styleEl = document.getElementById('filter-style');
+      if (searchEl) searchEl.value = '';
+      if (regionEl) regionEl.value = 'all';
+      if (styleEl) styleEl.value = 'all';
+      renderQuickTypeBar();
+      onFiltersChanged();
+    }
+
+    function populateStyleDropdown() {
+      const sel = document.getElementById('filter-style');
+      if (!sel) return;
+      const styles = [...new Set(getModeYeshivas().map(y => y.style).filter(Boolean))].sort();
+      sel.innerHTML = `<option value="all">כל הסגנונות</option>` +
+        styles.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join('');
+    }
+
+    function setBoardingFilter(val) {
+      selectedBoardingFilter = val;
+      renderQuickTypeBar();
+      onFiltersChanged();
+    }
+
+    function renderQuickTypeBar() {
+      const bar = document.getElementById('quick-type-bar');
+      if (!bar) return;
+      const allInMode = getModeYeshivas();
+      const types = appState.mode === 'highschool'
+        ? ['all', 'פנימייה מלאה', 'פנימייה / חצי פנימייה', 'חצי פנימייה']
+        : ['all', 'ישיבת הסדר', 'ישיבה גבוהה', 'משולב (הסדר / גבוהה)'];
+
+      bar.innerHTML = types.map(t => {
+        const count = t === 'all' ? allInMode.length : allInMode.filter(y => y.boardingType === t).length;
+        const label = t === 'all' ? 'הכל' : t;
+        const active = selectedBoardingFilter === t;
+        return `
+          <button onclick="setBoardingFilter('${escapeHtml(t)}')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition flex items-center gap-1.5 ${active ? 'bg-slate-900 text-amber-300 border-slate-900 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">
+            <span>${escapeHtml(label)}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getBoardingBadgeClass(y) {
+      if (y.mode === 'highschool') {
+        if (y.boardingType === 'פנימייה מלאה') return 'bg-indigo-50 text-indigo-800 border-indigo-200';
+        if (y.boardingType === 'חצי פנימייה') return 'bg-teal-50 text-teal-800 border-teal-200';
+        return 'bg-purple-50 text-purple-800 border-purple-200';
+      }
+      if (y.boardingType === 'ישיבת הסדר') return 'bg-blue-50 text-blue-800 border-blue-200';
+      if (y.boardingType === 'ישיבה גבוהה') return 'bg-amber-50 text-amber-900 border-amber-200';
+      return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+    }
+
+    function renderDirectory() {
+      const grid = document.getElementById('directory-grid');
+      if (!grid) return;
+
+      const allInMode = getModeYeshivas();
+      const filtered = getFilteredYeshivas();
+
+      const countEl = document.getElementById('dir-count');
+      const totalEl = document.getElementById('dir-total');
+      if (countEl) countEl.textContent = filtered.length;
+      if (totalEl) totalEl.textContent = allInMode.length;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200 space-y-3">
+            <div class="text-4xl">🔍</div>
+            <h3 class="font-display text-xl font-black text-slate-900">לא נמצאו ישיבות התואמות לסינון</h3>
+            <p class="text-sm text-slate-500">נסה להסיר חלק מהסינונים או לשנות את מילות החיפוש.</p>
+            <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">איפוס כל הסינונים</button>
+          </div>
+        `;
+        return;
+      }
+
+      const cmpList = appState.compare[appState.mode] || [];
+      const planList = appState.planner[appState.mode] || [];
+
+      grid.innerHTML = filtered.map(y => {
+        const inCmp = cmpList.includes(y.id);
+        const inPlan = planList.some(p => p.id === y.id);
+        return `
+          <article class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full border ${getBoardingBadgeClass(y)}">${escapeHtml(y.boardingType)}</span>
+                <div class="flex items-center gap-1">
+                  <button onclick="togglePlannerItem('${y.id}')" class="w-8 h-8 rounded-xl border text-sm font-bold transition ${inPlan ? 'bg-amber-400 border-amber-500 text-slate-950' : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-amber-50'}" title="שמור לרשימה שלי">${inPlan ? '★' : '☆'}</button>
+                  <button onclick="toggleCompare('${y.id}')" class="px-2.5 h-8 rounded-xl border text-xs font-extrabold transition ${inCmp ? 'bg-slate-900 border-slate-900 text-amber-300' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'}" title="הוסף להשוואה">${inCmp ? '✓ בהשוואה' : '⚖️ השווה'}</button>
+                </div>
+              </div>
+
+              <div>
+                <h3 onclick="openDetailsModal('${y.id}')" class="font-display text-lg font-black text-slate-900 hover:text-indigo-700 cursor-pointer leading-snug">${escapeHtml(y.name)}</h3>
+                <div class="text-xs text-slate-500 font-bold mt-1">📍 ${escapeHtml(y.city)} • ${escapeHtml(y.region)}</div>
+              </div>
+
+              <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(y.description)}</p>
+
+              <div class="space-y-1.5 pt-2 border-t border-slate-100 text-xs">
+                <div class="text-slate-700"><span class="font-extrabold">סגנון:</span> ${escapeHtml(y.style)}</div>
+                <div class="text-slate-700"><span class="font-extrabold">${y.mode === 'highschool' ? 'מגמות:' : 'מסלול:'}</span> ${escapeHtml(y.tracks)}</div>
+                <div class="text-slate-600"><span class="font-extrabold">📅 ביקורים:</span> ${escapeHtml(y.visitingDays)}</div>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <div class="flex items-center gap-2">
+                <button onclick="openDetailsModal('${y.id}')" class="flex-1 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">פרטים מלאים</button>
+                <a href="tel:${escapeHtml(y.phone)}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold" title="התקשר">📞</a>
+                <a href="${escapeHtml(y.website)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-extrabold" title="אתר הישיבה">🌐 ↗</a>
+              </div>
+              ${isAdmin ? `
+                <div class="flex gap-2 pt-1">
+                  <button onclick="openYeshivaEditorModal('${y.id}')" class="flex-1 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-black">✏️ ערוך (מנהל)</button>
+                  <button onclick="deleteYeshivaConfirm('${y.id}')" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-900 text-[11px] font-black">🗑️</button>
+                </div>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openDetailsModal(id) {
+      const y = getYeshivaById(id);
+      if (!y) return;
+      const r = y.ratings || { torah: 8, academic: 8, social: 8, personal: 8, dorm: 8 };
+      const isHS = y.mode === 'highschool';
+      const wazeUrl = `https://waze.com/ul?ll=${y.lat},${y.lng}&navigate=yes`;
+      const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${y.lat},${y.lng}`;
+
+      const ratingItems = isHS
+        ? [['עומק תורני', r.torah], ['בגרות ומדע', r.academic], ['חיי חברה', r.social], ['יחס אישי', r.personal], ['קמפוס ופנימייה', r.dorm]]
+        : [['בית מדרש', r.torah], ['למדנות ועיון', r.academic], ['חברה וקהילה', r.social], ['קשר עם רבנים', r.personal], ['קמפוס ופנימייה', r.dorm]];
+
+      document.getElementById('modal-details-body').innerHTML = `
+        <div class="p-6 sm:p-8 space-y-6">
+          <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full border ${getBoardingBadgeClass(y)}">${escapeHtml(y.boardingType)}</span>
+                <span class="text-xs font-bold text-slate-500">📍 ${escapeHtml(y.city)} (${escapeHtml(y.region)})</span>
+              </div>
+              <h3 class="font-display text-2xl sm:text-3xl font-black text-slate-900">${escapeHtml(y.name)}</h3>
+              <p class="text-xs font-bold text-indigo-800">${escapeHtml(y.style)}</p>
+            </div>
+            <button onclick="closeModal('modal-details')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold shrink-0">✕</button>
+          </div>
+
+          <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(y.description)}</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <div><span class="font-extrabold text-slate-900">👤 ראש הישיבה:</span> ${escapeHtml(y.roshYeshiva)}</div>
+            <div><span class="font-extrabold text-slate-900">📞 טלפון:</span> <a href="tel:${escapeHtml(y.phone)}" class="text-blue-700 font-bold hover:underline">${escapeHtml(y.phone)}</a></div>
+            <div class="sm:col-span-2"><span class="font-extrabold text-slate-900">${isHS ? '📚 מגמות לימוד:' : '🎓 מסלול ותוכנית:'}</span> ${escapeHtml(y.tracks)}</div>
+            <div class="sm:col-span-2"><span class="font-extrabold text-slate-900">📅 ${isHS ? 'ימים פתוחים:' : 'מועדי שבו"שים:'}</span> ${escapeHtml(y.visitingDays)}</div>
+          </div>
+
+          <div class="space-y-2.5">
+            <h4 class="text-xs font-black text-slate-900">📊 מדדי התאמה כלליים (1-10)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${ratingItems.map(([lbl, val]) => `
+                <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1">
+                  <div class="flex justify-between text-xs font-bold">
+                    <span>${lbl}</span>
+                    <span class="text-indigo-700 font-black">${val}/10</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-indigo-600 rounded-full" style="width:${Math.min(100, val * 10)}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-3 border-t border-slate-100 text-xs">
+            <a href="${escapeHtml(y.website)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold">🌐 אתר הישיבה ↗</a>
+            <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-extrabold">📍 Google Maps</a>
+            <a href="${wazeUrl}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 font-extrabold">🚗 Waze</a>
+            <button onclick="focusYeshivaOnMap('${y.id}')" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-extrabold">🗺️ הצג במפה</button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="toggleCompare('${y.id}')" class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs">⚖️ הוסף / הסר מהשוואה</button>
+            <button onclick="togglePlannerItem('${y.id}')" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs">⭐ שמור / הסר מהרשימה שלי</button>
+          </div>
+        </div>
+      `;
+      openModal('modal-details');
+    }
+
+    function focusYeshivaOnMap(id) {
+      const y = getYeshivaById(id);
+      if (!y) return;
+      closeModal('modal-details');
+      switchTab('map');
+      setTimeout(() => {
+        if (leafletMap && typeof y.lat === 'number' && typeof y.lng === 'number') {
+          leafletMap.flyTo([y.lat, y.lng], 13, { duration: 0.7 });
+        }
+      }, 220);
+    }
+
+    // =========================================================================
+    // 6. INTERACTIVE LEAFLET.JS ISRAEL MAP (REGIONS, MARKERS & FULLSCREEN)
+    // =========================================================================
+    const MAP_REGIONS = [
+      { id: 'all', label: '🇮🇱 כל הארץ', color: '#0f172a', matchRegions: null, poly: null },
+      { id: 'north', label: '🏔️ צפון וגולן', color: '#059669', matchRegions: ['צפון'], poly: [[33.34, 35.10], [33.30, 35.88], [32.72, 35.85], [32.42, 35.56], [32.45, 34.89], [33.08, 35.06]] },
+      { id: 'sharon', label: '🌊 השרון ומישור החוף', color: '#0284c7', matchRegions: ['שרון'], poly: [[32.46, 34.88], [32.45, 35.06], [32.14, 35.02], [32.14, 34.78]] },
+      { id: 'center', label: '🏙️ מרכז ושפלה', color: '#2563eb', matchRegions: ['מרכז', 'שפלה'], poly: [[32.14, 34.77], [32.14, 35.04], [31.66, 35.04], [31.66, 34.56]] },
+      { id: 'jerusalem', label: '🕍 ירושלים וגוש עציון', color: '#d97706', matchRegions: ['ירושלים'], poly: [[31.88, 35.06], [31.88, 35.33], [31.60, 35.28], [31.60, 35.04]] },
+      { id: 'yosh', label: '⛰️ יהודה ושומרון', color: '#7c3aed', matchRegions: ['יהודה ושומרון'], poly: [[32.38, 35.05], [32.35, 35.55], [31.34, 35.42], [31.34, 34.96], [31.95, 35.00]] },
+      { id: 'south', label: '🏜️ דרום ונגב', color: '#ea580c', matchRegions: ['דרום'], poly: [[31.66, 34.25], [31.66, 35.38], [29.48, 35.02], [29.48, 34.85], [31.22, 34.22]] }
+    ];
+
+    function yeshivaMatchesMapRegion(y, regId) {
+      if (regId === 'all') return true;
+      if (regId === 'sharon') {
+        return ['רעננה', 'נתניה', 'חדרה', 'כפר הרא"ה'].some(c => (y.city || '').includes(c)) || (y.lat >= 32.15 && y.lat <= 32.46 && y.lng <= 35.05);
+      }
+      if (regId === 'jerusalem') {
+        return y.region === 'ירושלים' || ['אפרת', 'אלון שבות', 'נווה דניאל'].some(c => (y.city || '').includes(c));
+      }
+      const def = MAP_REGIONS.find(r => r.id === regId);
+      return def && def.matchRegions ? def.matchRegions.includes(y.region) : true;
+    }
+
+    function initOrUpdateMap() {
+      if (typeof L === 'undefined') return;
+      if (!leafletMap) {
+        const israelBounds = L.latLngBounds([29.2, 33.8], [33.6, 36.2]);
+        leafletMap = L.map('israel-map', {
+          zoomControl: false,
+          minZoom: 7,
+          maxZoom: 16,
+          maxBounds: israelBounds,
+          maxBoundsViscosity: 0.85
+        }).setView([31.55, 34.85], 8);
+
+        const voyager = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          subdomains: 'abcd',
+          maxZoom: 18
+        });
+        voyager.on('tileerror', () => {
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 18
+          }).addTo(leafletMap);
+        });
+        voyager.addTo(leafletMap);
+
+        regionLayerGroup = L.layerGroup().addTo(leafletMap);
+        leafletLayerGroup = L.layerGroup().addTo(leafletMap);
+
+        leafletMap.on('zoomend', () => {
+          renderLeafletMarkers();
+        });
+      }
+      renderMapRegionsBar();
+      setTimeout(() => {
+        leafletMap.invalidateSize();
+        renderRegionPolygons();
+        renderLeafletMarkers();
+      }, 150);
+    }
+
+    function zoomMap(delta) {
+      if (!leafletMap) return;
+      leafletMap.setZoom(leafletMap.getZoom() + delta);
+    }
+
+    function resetMapView() {
+      activeMapRegion = 'all';
+      renderMapRegionsBar();
+      renderRegionPolygons();
+      renderLeafletMarkers();
+      if (leafletMap) leafletMap.flyTo([31.55, 34.85], 8, { duration: 0.6 });
+    }
+
+    function toggleMapFullscreen() {
+      const card = document.getElementById('map-card-container');
+      const btn = document.getElementById('btn-map-fullscreen');
+      isMapFullscreen = !isMapFullscreen;
+      card.classList.toggle('map-fullscreen-active', isMapFullscreen);
+      btn.textContent = isMapFullscreen ? '✕ צא ממסך מלא' : '⛶ הגדל מפה למסך מלא';
+      btn.className = isMapFullscreen
+        ? 'px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow-sm transition'
+        : 'px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm transition';
+      setTimeout(() => { if (leafletMap) leafletMap.invalidateSize(); }, 180);
+    }
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && isMapFullscreen) toggleMapFullscreen();
+    });
+
+    function selectMapRegion(regId) {
+      activeMapRegion = regId;
+      renderMapRegionsBar();
+      renderRegionPolygons();
+      renderLeafletMarkers();
+      const def = MAP_REGIONS.find(r => r.id === regId);
+      if (leafletMap) {
+        if (def && def.poly) {
+          leafletMap.flyToBounds(L.latLngBounds(def.poly), { padding: [35, 35], duration: 0.7, maxZoom: 11 });
+        } else {
+          leafletMap.flyTo([31.55, 34.85], 8, { duration: 0.6 });
+        }
+      }
+    }
+
+    function renderMapRegionsBar() {
+      const bar = document.getElementById('map-regions-bar');
+      if (!bar) return;
+      const baseList = getFilteredYeshivas();
+      bar.innerHTML = MAP_REGIONS.map(r => {
+        const count = baseList.filter(y => yeshivaMatchesMapRegion(y, r.id)).length;
+        const active = activeMapRegion === r.id;
+        return `
+          <button onclick="selectMapRegion('${r.id}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition flex items-center gap-1.5 ${active ? 'bg-slate-900 text-amber-300 border-slate-900 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">
+            <span>${r.label}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderRegionPolygons() {
+      if (!leafletMap || !regionLayerGroup) return;
+      regionLayerGroup.clearLayers();
+      const showAll = document.getElementById('map-toggle-regions')?.checked;
+
+      MAP_REGIONS.forEach(r => {
+        if (!r.poly) return;
+        const isSelected = activeMapRegion === r.id;
+        if (!isSelected && !showAll) return;
+
+        const poly = L.polygon(r.poly, {
+          color: r.color,
+          weight: isSelected ? 3 : 1.5,
+          fillColor: r.color,
+          fillOpacity: isSelected ? 0.18 : 0.06,
+          dashArray: isSelected ? '' : '4 4'
+        });
+        poly.bindTooltip(r.label, { sticky: true, direction: 'center', className: 'yeshiva-map-tooltip' });
+        poly.on('click', () => selectMapRegion(r.id));
+        regionLayerGroup.addLayer(poly);
+      });
+    }
+
+    function getMarkerColor(y) {
+      if (y.mode === 'highschool') {
+        if (y.boardingType === 'פנימייה מלאה') return '#4f46e5';
+        if (y.boardingType === 'חצי פנימייה') return '#0d9488';
+        return '#9333ea';
+      } else {
+        if (y.boardingType === 'ישיבת הסדר') return '#2563eb';
+        if (y.boardingType === 'ישיבה גבוהה') return '#d97706';
+        return '#059669';
+      }
+    }
+
+    function renderLeafletMarkers() {
+      if (!leafletMap || !leafletLayerGroup) return;
+      leafletLayerGroup.clearLayers();
+      renderMapRegionsBar();
+
+      const legendBar = document.getElementById('map-legend-bar');
+      if (appState.mode === 'highschool') {
+        legendBar.innerHTML = `
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600 inline-block"></span>פנימייה מלאה</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-600 inline-block"></span>פנימייה / חצי</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-teal-600 inline-block"></span>חצי פנימייה</span>
+        `;
+      } else {
+        legendBar.innerHTML = `
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span>הסדר</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-600 inline-block"></span>גבוהה</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>משולב</span>
+        `;
+      }
+
+      const toggleLabels = document.getElementById('map-toggle-labels')?.checked;
+      const mapSearch = (document.getElementById('map-quick-search')?.value || '').trim().toLowerCase();
+      const currentZoom = leafletMap.getZoom();
+      const showPermanentLabels = toggleLabels || currentZoom >= 11 || activeMapRegion !== 'all';
+
+      const items = getFilteredYeshivas().filter(y => {
+        const matchReg = yeshivaMatchesMapRegion(y, activeMapRegion);
+        const matchSearch = !mapSearch || `${y.name} ${y.city} ${y.style}`.toLowerCase().includes(mapSearch);
+        return matchReg && matchSearch;
+      });
+
+      items.forEach(y => {
+        if (typeof y.lat !== 'number' || typeof y.lng !== 'number') return;
+        const color = getMarkerColor(y);
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="custom-pin" style="background-color:${color}"></div>`,
+          iconSize: [18, 18],
+          iconAnchor: [9, 9]
+        });
+
+        const marker = L.marker([y.lat, y.lng], { icon });
+        marker.bindTooltip(escapeHtml(y.name), {
+          permanent: showPermanentLabels,
+          direction: 'top',
+          offset: [0, -10],
+          className: 'yeshiva-map-tooltip'
+        });
+
+        const wazeUrl = `https://waze.com/ul?ll=${y.lat},${y.lng}&navigate=yes`;
+        const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${y.lat},${y.lng}`;
+
+        const popupHtml = `
+          <div class="space-y-2 min-w-[230px] text-right">
+            <div class="text-[11px] font-extrabold text-indigo-800">${escapeHtml(y.boardingType)} • ${escapeHtml(y.city)}</div>
+            <div class="font-display text-base font-black text-slate-900">${escapeHtml(y.name)}</div>
+            <div class="text-xs text-slate-600">📅 ${escapeHtml(y.visitingDays)}</div>
+            <div class="flex flex-wrap gap-1.5 pt-1 text-xs">
+              <a href="tel:${escapeHtml(y.phone)}" class="px-2 py-1 rounded bg-slate-100 text-slate-900 font-bold">📞 ${escapeHtml(y.phone)}</a>
+              <a href="${escapeHtml(y.website)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-blue-600 text-white font-bold">🌐 אתר ↗</a>
+            </div>
+            <div class="flex gap-1.5 text-[11px]">
+              <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-1 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">📍 Google Maps</a>
+              <a href="${wazeUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-1 rounded bg-sky-50 text-sky-800 border border-sky-200 font-bold">🚗 Waze</a>
+            </div>
+            <div class="flex gap-1.5 pt-1 border-t border-slate-200">
+              <button onclick="toggleCompare('${y.id}')" class="flex-1 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-xs">⚖️ השווה</button>
+              <button onclick="openDetailsModal('${y.id}')" class="flex-1 py-1.5 rounded-lg bg-slate-900 text-white font-bold text-xs">פרטים מלאים</button>
+            </div>
+          </div>
+        `;
+        marker.bindPopup(popupHtml);
+        leafletLayerGroup.addLayer(marker);
+      });
+    }
+
+    // =========================================================================
+    // 7. AI QUESTIONNAIRES (4 TIERS, MULTI-SELECT + OPEN-TEXT ANALYSIS)
+    // =========================================================================
+    function startQuiz(closedCount, openCount, title) {
+      const bank = appState.questions[appState.mode];
+      const closedSteps = (bank.closed || []).slice(0, closedCount).map(q => ({ ...q, type: 'closed' }));
+      const openSteps = (bank.open || []).slice(0, openCount).map(q => ({ ...q, type: 'open' }));
+
+      quizState = {
+        active: true,
+        title,
+        steps: [...closedSteps, ...openSteps],
+        index: 0,
+        answers: {}
+      };
+
+      document.getElementById('quiz-selector-screen').classList.add('hidden');
+      document.getElementById('quiz-results-screen').classList.add('hidden');
+      document.getElementById('quiz-runner-screen').classList.remove('hidden');
+      document.getElementById('active-quiz-name').textContent = title;
+      renderQuizStep();
+    }
+
+    function exitQuizToSelector() {
+      quizState.active = false;
+      document.getElementById('quiz-runner-screen')?.classList.add('hidden');
+      document.getElementById('quiz-results-screen')?.classList.add('hidden');
+      document.getElementById('quiz-selector-screen')?.classList.remove('hidden');
+    }
+
+    function renderQuizStep() {
+      const total = quizState.steps.length;
+      if (total === 0) return;
+      const step = quizState.steps[quizState.index];
+      const isLast = quizState.index === total - 1;
+
+      document.getElementById('quiz-step-counter').textContent = `${quizState.index + 1} / ${total}`;
+      document.getElementById('quiz-progress-bar').style.width = `${Math.round(((quizState.index + 1) / total) * 100)}%`;
+
+      document.getElementById('quiz-dots').innerHTML = quizState.steps.map((s, idx) => {
+        const ans = quizState.answers[s.id];
+        const answered = s.type === 'closed' ? (Array.isArray(ans) && ans.length > 0) : (typeof ans === 'string' && ans.trim().length > 0);
+        const current = idx === quizState.index;
+        return `<button onclick="jumpToQuizStep(${idx})" class="w-7 h-7 rounded-full text-[11px] font-black transition ${current ? 'bg-slate-900 text-amber-300 ring-2 ring-amber-400' : answered ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600 hover:bg-slate-300'}">${idx + 1}</button>`;
+      }).join('');
+
+      const body = document.getElementById('quiz-body');
+      if (step.type === 'closed') {
+        const selectedTags = Array.isArray(quizState.answers[step.id]) ? quizState.answers[step.id] : [];
+        body.innerHTML = `
+          <div class="space-y-2">
+            <span class="inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800">${escapeHtml(step.cat || 'שאלה')} • בחירה מרובה</span>
+            <h4 class="font-display text-xl sm:text-2xl font-black text-slate-900">${escapeHtml(step.q)}</h4>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${step.opts.map((opt, oIdx) => {
+              const isSelected = selectedTags.includes(opt.tag);
+              return `
+                <button type="button" onclick="toggleQuizOption('${step.id}', ${oIdx})" class="p-4 rounded-2xl border-2 text-right transition flex items-center justify-between gap-3 ${isSelected ? 'border-emerald-600 bg-emerald-50 text-emerald-950 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-400 text-slate-800'}">
+                  <span class="font-bold text-sm">${escapeHtml(opt.label)}</span>
+                  <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${isSelected ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400'}">${isSelected ? '✓' : '+'}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        const val = typeof quizState.answers[step.id] === 'string' ? quizState.answers[step.id] : '';
+        body.innerHTML = `
+          <div class="space-y-2">
+            <span class="inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-900">✍️ שאלה פתוחה לניתוח AI</span>
+            <h4 class="font-display text-xl sm:text-2xl font-black text-slate-900">${escapeHtml(step.q)}</h4>
+          </div>
+          <textarea id="quiz-open-textarea" rows="5" oninput="saveQuizOpenAnswer('${step.id}', this.value)" placeholder="${escapeHtml(step.placeholder || 'כתוב בחופשיות...')}" class="w-full p-4 rounded-2xl border-2 border-slate-300 focus:border-slate-900 outline-none text-sm leading-relaxed">${escapeHtml(val)}</textarea>
+          <p class="text-xs text-slate-500">המערכת תזהה מילות מפתח, העדפות גאוגרפיות, תחומי עניין ודגשים אישיים מתוך הטקסט שלך.</p>
+        `;
+      }
+
+      document.getElementById('quiz-prev-btn').disabled = quizState.index === 0;
+      document.getElementById('quiz-next-btn').classList.toggle('hidden', isLast);
+      document.getElementById('quiz-skip-btn').classList.toggle('hidden', isLast);
+      document.getElementById('quiz-finish-btn').classList.toggle('hidden', !isLast);
+    }
+
+    function jumpToQuizStep(idx) {
+      if (idx >= 0 && idx < quizState.steps.length) {
+        quizState.index = idx;
+        renderQuizStep();
+      }
+    }
+
+    function toggleQuizOption(stepId, optIdx) {
+      const step = quizState.steps.find(s => s.id === stepId);
+      if (!step || !step.opts[optIdx]) return;
+      const tag = step.opts[optIdx].tag;
+      const cur = Array.isArray(quizState.answers[stepId]) ? [...quizState.answers[stepId]] : [];
+      const pos = cur.indexOf(tag);
+      if (pos >= 0) cur.splice(pos, 1);
+      else cur.push(tag);
+      quizState.answers[stepId] = cur;
+      renderQuizStep();
+    }
+
+    function saveQuizOpenAnswer(stepId, val) {
+      quizState.answers[stepId] = val;
+    }
+
+    function stepQuiz(delta) {
+      const next = quizState.index + delta;
+      if (next >= 0 && next < quizState.steps.length) {
+        quizState.index = next;
+        renderQuizStep();
+      }
+    }
+
+    function finishQuizAndAnalyze() {
+      const chosenTags = [];
+      const openTexts = [];
+      quizState.steps.forEach(s => {
+        const ans = quizState.answers[s.id];
+        if (s.type === 'closed' && Array.isArray(ans)) {
+          ans.forEach(t => chosenTags.push({ tag: t, cat: s.cat }));
+        } else if (s.type === 'open' && typeof ans === 'string' && ans.trim()) {
+          openTexts.push(ans.trim());
+        }
+      });
+
+      const fullOpenText = openTexts.join(' ').toLowerCase();
+      const keywordsFromOpen = [
+        'פנימייה', 'חצי פנימייה', 'צפון', 'גולן', 'מרכז', 'שרון', 'שפלה', 'ירושלים', 'דרום', 'נגב', 'שומרון', 'גוש עציון',
+        'פיזיקה', 'סייבר', 'מחשבים', 'ביולוגיה', 'חקלאות', 'שטח', 'טבע', 'מוזיקה', 'יצירה', 'חסידות', 'ניגון',
+        'גמרא', 'למדנות', 'עיון', 'תנ"ך', 'הרמב"ם', 'הרב קוק', 'שג"ר', 'קהילה', 'שליחות', 'הסדר', 'גבוהה', 'מדע', 'רובוטיקה'
+      ].filter(kw => fullOpenText.includes(kw.toLowerCase()));
+
+      const candidates = getModeYeshivas().map(y => {
+        const haystack = `${y.name} ${y.city} ${y.region} ${y.boardingType} ${y.style} ${y.tracks} ${y.description} ${y.roshYeshiva}`.toLowerCase();
+        let score = 42;
+        const reasons = [];
+
+        chosenTags.forEach(({ tag, cat }) => {
+          const tLower = tag.toLowerCase();
+          if (cat === 'סוג פנימייה' || cat === 'מסלול') {
+            if (y.boardingType.toLowerCase().includes(tLower) || (tLower.includes('פנימייה') && y.boardingType.includes('פנימייה / חצי'))) {
+              score += 18;
+              reasons.push(`מתאים למסגרת שבחרת (${y.boardingType})`);
+            }
+          } else if (cat === 'אזור בארץ') {
+            if (y.region === tag) {
+              score += 16;
+              reasons.push(`ממוקם באזור ${y.region}`);
+            }
+          } else if (haystack.includes(tLower)) {
+            score += 9;
+            reasons.push(`תואם להעדפה: ${tag}`);
+          }
+        });
+
+        keywordsFromOpen.forEach(kw => {
+          if (haystack.includes(kw.toLowerCase())) {
+            score += 10;
+            reasons.push(`זיהוי AI מהתשובה הפתוחה: "${kw}"`);
+          }
+        });
+
+        // Subtle rating tie-breaker
+        const r = y.ratings || { torah: 8, academic: 8, social: 8, personal: 8, dorm: 8 };
+        const avgR = (r.torah + r.academic + r.social + r.personal + r.dorm) / 5;
+        score += Math.round(avgR);
+
+        const uniqueReasons = [...new Set(reasons)].slice(0, 4);
+        if (uniqueReasons.length === 0) {
+          uniqueReasons.push(`מדדי איכות גבוהים (${avgR.toFixed(1)}/10) • ${y.style}`);
+        }
+
+        return { yeshiva: y, rawScore: score, reasons: uniqueReasons };
+      });
+
+      candidates.sort((a, b) => b.rawScore - a.rawScore);
+      const maxScore = candidates[0]?.rawScore || 100;
+      const top5 = candidates.slice(0, 5).map((item, idx) => {
+        const pct = Math.min(99, Math.max(72, Math.round((item.rawScore / maxScore) * 97) - idx));
+        return { ...item, pct };
+      });
+
+      document.getElementById('quiz-runner-screen').classList.add('hidden');
+      const resEl = document.getElementById('quiz-results-screen');
+      resEl.classList.remove('hidden');
+
+      resEl.innerHTML = `
+        <div class="rounded-3xl p-6 sm:p-8 bg-gradient-to-l from-slate-900 via-indigo-950 to-slate-900 text-white shadow-xl space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-400 text-slate-950">✨ תוצאות ניתוח AI • ${escapeHtml(quizState.title)}</span>
+            <button onclick="exitQuizToSelector()" class="text-xs bg-white/15 hover:bg-white/25 px-4 py-2 rounded-xl font-bold">🔄 בצע שאלון חדש</button>
+          </div>
+          <h3 class="font-display text-2xl sm:text-3xl font-black">הנה 5 ההתאמות המובילות עבורך!</h3>
+          <p class="text-sm text-white/85">התוצאות שוקללו לפי ${chosenTags.length} בחירות סגורות${openTexts.length ? ` ו-${openTexts.length} תשובות פתוחות שנותחו ע"י המנוע.` : '.'}</p>
+        </div>
+
+        <div class="space-y-4">
+          ${top5.map((item, idx) => {
+            const y = item.yeshiva;
+            return `
+              <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 ${idx === 0 ? 'border-amber-400 shadow-md' : 'border-slate-200 shadow-sm'} flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-2 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-3 py-1 rounded-full text-xs font-black ${idx === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-900 text-white'}">#${idx + 1} • התאמה ${item.pct}%</span>
+                    <span class="text-xs font-extrabold px-2.5 py-1 rounded-full border ${getBoardingBadgeClass(y)}">${escapeHtml(y.boardingType)}</span>
+                    <span class="text-xs font-bold text-slate-500">📍 ${escapeHtml(y.city)} (${escapeHtml(y.region)})</span>
+                  </div>
+                  <h4 class="font-display text-xl font-black text-slate-900">${escapeHtml(y.name)}</h4>
+                  <p class="text-xs text-slate-600">${escapeHtml(y.description)}</p>
+                  <div class="flex flex-wrap gap-1.5 pt-1">
+                    ${item.reasons.map(r => `<span class="text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-lg">✔ ${escapeHtml(r)}</span>`).join('')}
+                  </div>
+                </div>
+                <div class="flex lg:flex-col gap-2 shrink-0">
+                  <button onclick="openDetailsModal('${y.id}')" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">פרטים מלאים</button>
+                  <button onclick="toggleCompare('${y.id}')" class="flex-1 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">⚖️ הוסף להשוואה</button>
+                  <button onclick="togglePlannerItem('${y.id}')" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">⭐ שמור לביקור</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. COMPARISON (UP TO 4 YESHIVAS + CHART.JS RADAR + 12 CRITERIA TABLE)
+    // =========================================================================
+    function toggleCompare(id) {
+      const y = getYeshivaById(id);
+      if (!y) return;
+      const list = appState.compare[y.mode] || (appState.compare[y.mode] = []);
+      const idx = list.indexOf(id);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        showToast(`"${y.name}" הוסרה מההשוואה`, 'info');
+      } else {
+        if (list.length >= 4) {
+          showToast('ניתן להשוות עד 4 ישיבות במקביל. הסר אחת כדי להוסיף.', 'warning');
+          return;
+        }
+        list.push(id);
+        showToast(`"${y.name}" נוספה להשוואה ⚖️`, 'success');
+      }
+      saveState();
+      updateBadgesAndFloatingBar();
+      renderDirectory();
+      if (activeTab === 'compare') renderCompare();
+    }
+
+    function addCompareFromSelect(sel) {
+      const id = sel.value;
+      if (!id) return;
+      toggleCompare(id);
+      sel.value = '';
+    }
+
+    function clearCompare() {
+      appState.compare[appState.mode] = [];
+      saveState();
+      updateBadgesAndFloatingBar();
+      renderDirectory();
+      renderCompare();
+      showToast('רשימת ההשוואה נוקתה', 'info');
+    }
+
+    function renderCompare() {
+      const sel = document.getElementById('compare-add-select');
+      const tableBox = document.getElementById('compare-table-container');
+      const chartWrapper = document.getElementById('compare-chart-wrapper');
+      if (!sel || !tableBox) return;
+
+      const modeYeshivas = getModeYeshivas();
+      const ids = (appState.compare[appState.mode] || []).filter(id => getYeshivaById(id));
+      appState.compare[appState.mode] = ids;
+
+      sel.innerHTML = `<option value="">➕ הוסף ישיבה להשוואה (${ids.length}/4)...</option>` +
+        modeYeshivas.filter(y => !ids.includes(y.id)).map(y => `<option value="${y.id}">${escapeHtml(y.name)} (${escapeHtml(y.city)})</option>`).join('');
+
+      if (ids.length === 0) {
+        chartWrapper.classList.add('hidden');
+        tableBox.innerHTML = `
+          <div class="p-10 text-center space-y-3">
+            <div class="text-4xl">⚖️</div>
+            <h3 class="font-display text-xl font-black text-slate-900">אין ישיבות בהשוואה כרגע</h3>
+            <p class="text-sm text-slate-500">בחר ישיבות מהתפריט למעלה או לחץ על "⚖️ השווה" מתוך מאגר הישיבות.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const items = ids.map(id => getYeshivaById(id)).filter(Boolean);
+      const isHS = appState.mode === 'highschool';
+
+      // Render Radar Chart
+      if (typeof Chart !== 'undefined') {
+        chartWrapper.classList.remove('hidden');
+        const ctx = document.getElementById('compare-radar-canvas').getContext('2d');
+        if (compareChartInstance) compareChartInstance.destroy();
+
+        const palette = [
+          { border: '#4f46e5', bg: 'rgba(79,70,229,0.18)' },
+          { border: '#059669', bg: 'rgba(5,150,105,0.18)' },
+          { border: '#d97706', bg: 'rgba(217,119,6,0.18)' },
+          { border: '#e11d48', bg: 'rgba(225,29,72,0.18)' }
+        ];
+
+        compareChartInstance = new Chart(ctx, {
+          type: 'radar',
+          data: {
+            labels: isHS
+              ? ['עומק תורני', 'מצוינות מדעית', 'חיי חברה', 'יחס אישי', 'קמפוס ופנימייה']
+              : ['בית מדרש', 'למדנות ועיון', 'חברה וקהילה', 'קשר עם רבנים', 'קמפוס ופנימייה'],
+            datasets: items.map((y, idx) => {
+              const r = y.ratings || { torah: 8, academic: 8, social: 8, personal: 8, dorm: 8 };
+              const c = palette[idx % palette.length];
+              return {
+                label: y.name,
+                data: [r.torah, r.academic, r.social, r.personal, r.dorm],
+                borderColor: c.border,
+                backgroundColor: c.bg,
+                borderWidth: 2.5,
+                pointBackgroundColor: c.border
+              };
+            })
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: { min: 0, max: 10, ticks: { stepSize: 2, font: { family: 'Heebo' } }, pointLabels: { font: { family: 'Heebo', weight: 'bold', size: 12 } } }
+            },
+            plugins: {
+              legend: { position: 'bottom', labels: { font: { family: 'Heebo', weight: 'bold' } } }
+            }
+          }
+        });
+      }
+
+      // 12-Criteria Table
+      const rows = [
+        ['סוג מסגרת', y => `<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${getBoardingBadgeClass(y)}">${escapeHtml(y.boardingType)}</span>`],
+        ['עיר ומיקום', y => escapeHtml(y.city)],
+        ['אזור בארץ', y => escapeHtml(y.region)],
+        ['סגנון ואופי', y => `<span class="font-bold text-indigo-800">${escapeHtml(y.style)}</span>`],
+        ['ראש הישיבה', y => escapeHtml(y.roshYeshiva)],
+        [isHS ? 'מגמות לימוד' : 'מסלול ותוכנית', y => escapeHtml(y.tracks)],
+        [isHS ? 'ימים פתוחים' : 'מועדי שבו"שים', y => escapeHtml(y.visitingDays)],
+        ['מדד עומק תורני', y => `${(y.ratings?.torah ?? 8)} / 10`],
+        [isHS ? 'מדד בגרות ומדע' : 'מדד למדנות ועיון', y => `${(y.ratings?.academic ?? 8)} / 10`],
+        ['מדד חיי חברה', y => `${(y.ratings?.social ?? 8)} / 10`],
+        ['מדד יחס אישי', y => `${(y.ratings?.personal ?? 8)} / 10`],
+        ['יצירת קשר ואתר', y => `<div class="flex flex-col gap-1"><a href="tel:${escapeHtml(y.phone)}" class="text-slate-900 font-bold hover:underline">📞 ${escapeHtml(y.phone)}</a><a href="${escapeHtml(y.website)}" target="_blank" rel="noopener noreferrer" class="text-blue-700 font-bold hover:underline">🌐 אתר הישיבה ↗</a></div>`]
+      ];
+
+      tableBox.innerHTML = `
+        <table class="w-full text-right text-xs sm:text-sm border-collapse min-w-[640px]">
+          <thead>
+            <tr class="bg-slate-900 text-white">
+              <th class="p-3.5 font-extrabold w-40">קריטריון</th>
+              ${items.map(y => `
+                <th class="p-3.5 font-black">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="cursor-pointer hover:text-amber-300" onclick="openDetailsModal('${y.id}')">${escapeHtml(y.name)}</span>
+                    <button onclick="toggleCompare('${y.id}')" class="w-6 h-6 rounded-full bg-white/15 hover:bg-rose-500 text-xs font-bold shrink-0" title="הסר">✕</button>
+                  </div>
+                </th>
+              `).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 bg-white">
+            ${rows.map(([label, fn], idx) => `
+              <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'}">
+                <td class="p-3.5 font-extrabold text-slate-700 bg-slate-100/70">${label}</td>
+                ${items.map(y => `<td class="p-3.5 text-slate-800 align-top">${fn(y)}</td>`).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    // =========================================================================
+    // 9. PERSONAL PLANNER & WHATSAPP EXPORT
+    // =========================================================================
+    function togglePlannerItem(id) {
+      const y = getYeshivaById(id);
+      if (!y) return;
+      const list = appState.planner[y.mode] || (appState.planner[y.mode] = []);
+      const idx = list.findIndex(item => item.id === id);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        showToast(`"${y.name}" הוסרה מהרשימה שלך`, 'info');
+      } else {
+        list.push({ id, visitDate: '', status: 'מתוכנן', notes: '' });
+        showToast(`⭐ "${y.name}" נשמרה ברשימת הביקורים שלך!`, 'success');
+      }
+      saveState();
+      updateBadgesAndFloatingBar();
+      renderDirectory();
+      if (activeTab === 'planner') renderPlanner();
+    }
+
+    function updatePlannerField(id, field, value) {
+      const list = appState.planner[appState.mode] || [];
+      const item = list.find(p => p.id === id);
+      if (!item) return;
+      item[field] = value;
+      saveState();
+    }
+
+    function removePlannerItem(id) {
+      togglePlannerItem(id);
+    }
+
+    function renderPlanner() {
+      const container = document.getElementById('planner-list');
+      if (!container) return;
+      const list = (appState.planner[appState.mode] || []).filter(p => getYeshivaById(p.id));
+      appState.planner[appState.mode] = list;
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="p-10 text-center bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+            <div class="text-4xl">⭐</div>
+            <h3 class="font-display text-xl font-black text-slate-900">הרשימה שלך עדיין ריקה</h3>
+            <p class="text-sm text-slate-500">לחץ על כפתור הכוכב (☆) בכרטיסי הישיבות כדי לשמור אותן, לתכנן ביקור ולרשום הערות.</p>
+            <button onclick="switchTab('directory')" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">עבור למאגר הישיבות</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(entry => {
+        const y = getYeshivaById(entry.id);
+        return `
+          <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${getBoardingBadgeClass(y)}">${escapeHtml(y.boardingType)}</span>
+                  <span class="text-xs font-bold text-slate-500">📍 ${escapeHtml(y.city)} • 📞 ${escapeHtml(y.phone)}</span>
+                </div>
+                <h4 class="font-display text-lg font-black text-slate-900 mt-1 cursor-pointer hover:text-indigo-700" onclick="openDetailsModal('${y.id}')">${escapeHtml(y.name)}</h4>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="openDetailsModal('${y.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold">פרטים</button>
+                <button onclick="removePlannerItem('${y.id}')" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-extrabold">הסר</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <label class="block font-extrabold text-slate-700 mb-1">תאריך ביקור / שבו"ש</label>
+                <input type="date" value="${escapeHtml(entry.visitDate || '')}" onchange="updatePlannerField('${y.id}', 'visitDate', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold" />
+              </div>
+              <div>
+                <label class="block font-extrabold text-slate-700 mb-1">סטטוס</label>
+                <select onchange="updatePlannerField('${y.id}', 'status', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                  ${['מתוכנן', 'נקבע ביקור', 'ביקרתי - אהבתי מאוד', 'ביקרתי - מתלבט', 'נרשמתי!'].map(st =>
+                    `<option value="${st}" ${entry.status === st ? 'selected' : ''}>${st}</option>`
+                  ).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block font-extrabold text-slate-700 mb-1">התרשמות והערות אישיות</label>
+                <input type="text" value="${escapeHtml(entry.notes || '')}" oninput="updatePlannerField('${y.id}', 'notes', this.value)" placeholder="איך הייתה האווירה? שמות ר״מים..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buildPlannerSummaryText() {
+      const list = (appState.planner[appState.mode] || []).filter(p => getYeshivaById(p.id));
+      if (list.length === 0) return '';
+      const header = `⭐ רשימת הישיבות שלי (${appState.mode === 'highschool' ? 'ישיבות תיכוניות' : 'ישיבות הסדר וגבוהות'}) — ${appState.siteSettings.brandTitle}:\n\n`;
+      return header + list.map((p, idx) => {
+        const y = getYeshivaById(p.id);
+        return `${idx + 1}. ${y.name} (${y.city} | ${y.boardingType})\n   סטטוס: ${p.status || 'מתוכנן'}${p.visitDate ? ` | תאריך ביקור: ${p.visitDate}` : ''}\n   טלפון: ${y.phone}${p.notes ? `\n   הערות: ${p.notes}` : ''}`;
+      }).join('\n\n');
+    }
+
+    function exportPlannerToWhatsApp() {
+      const txt = buildPlannerSummaryText();
+      if (!txt) { showToast('הרשימה ריקה — שמור ישיבות לפני שיתוף', 'warning'); return; }
+      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyPlannerText() {
+      const txt = buildPlannerSummaryText();
+      if (!txt) { showToast('הרשימה ריקה', 'warning'); return; }
+      copyTextFallback(txt);
+      showToast('📋 רשימת הביקורים הועתקה ללוח!', 'success');
+    }
+
+    function updateBadgesAndFloatingBar() {
+      const cmpIds = (appState.compare[appState.mode] || []).filter(id => getYeshivaById(id));
+      const planItems = (appState.planner[appState.mode] || []).filter(p => getYeshivaById(p.id));
+
+      document.getElementById('badge-compare').textContent = cmpIds.length;
+      document.getElementById('badge-planner').textContent = planItems.length;
+
+      const bar = document.getElementById('floating-compare-bar');
+      const countEl = document.getElementById('float-cmp-count');
+      const pillsEl = document.getElementById('float-cmp-pills');
+      if (cmpIds.length > 0 && activeTab !== 'compare') {
+        bar.classList.remove('hidden');
+        countEl.textContent = cmpIds.length;
+        pillsEl.innerHTML = cmpIds.map(id => {
+          const y = getYeshivaById(id);
+          return `<span class="inline-flex items-center gap-1 bg-white/15 px-2.5 py-1 rounded-lg text-[11px] font-bold">${escapeHtml(y.name)} <button onclick="toggleCompare('${id}')" class="text-rose-300 hover:text-white">✕</button></span>`;
+        }).join('');
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 10. AI PERSONAL ADVISOR (SMART DATABASE-AWARE ASSISTANT)
+    // =========================================================================
+    function resetAdvisor() {
+      const isHS = appState.mode === 'highschool';
+      advisorMessages = [{
+        role: 'ai',
+        text: isHS
+          ? 'שלום! אני יועץ הישיבות החכם שלך 🤖.\nאני מכיר את כל מאגר הישיבות התיכוניות (פנימייה מלאה וחצי פנימייה). שאל אותי על אזורים, מגמות (סייבר, מוזיקה, חקלאות), הכנה לראיון קבלה או התלבטות בין ישיבות!'
+          : 'שלום! אני יועץ הישיבות החכם שלך 🤖.\nאני מכיר את כל ישיבות ההסדר והגבוהות במאגר. שאל אותי על שבו"שים, סגנונות לימוד (עיון, חסידות, אמונה), מיקומים בארץ או השוואה בין ישיבות!'
+      }];
+      renderAdvisor();
+    }
+
+    function renderAdvisor() {
+      const feed = document.getElementById('advisor-feed');
+      const chips = document.getElementById('advisor-chips');
+      if (!feed || !chips) return;
+
+      feed.innerHTML = advisorMessages.map(m => `
+        <div class="flex ${m.role === 'user' ? 'justify-start' : 'justify-end'}">
+          <div class="max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-line shadow-sm ${m.role === 'user' ? 'bg-slate-900 text-white rounded-tr-none' : 'bg-white text-slate-800 border border-slate-200 rounded-tl-none'}">${escapeHtml(m.text)}</div>
+        </div>
+      `).join('');
+      feed.scrollTop = feed.scrollHeight;
+
+      const quickPrompts = appState.mode === 'highschool'
+        ? ['תמליץ על פנימייה מלאה עם מוזיקה או יצירה', 'אילו חצי פנימיות חזקות יש במרכז?', 'איך להתכונן לראיון קבלה בישיבה תיכונית?', 'ישיבות תיכוניות עם חקלאות ושטח']
+        : ['ישיבות הסדר עם חסידות ושירה', 'אילו ישיבות גבוהות מובילות יש בירושלים?', 'טיפים חשובים לקראת שבו"ש', 'ישיבות הסדר בצפון או בדרום'];
+
+      chips.innerHTML = quickPrompts.map(p =>
+        `<button type="button" onclick="askAdvisorChip('${escapeHtml(p)}')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold whitespace-nowrap transition">${escapeHtml(p)}</button>`
+      ).join('');
+    }
+
+    function askAdvisorChip(text) {
+      const inp = document.getElementById('advisor-input');
+      if (inp) {
+        inp.value = text;
+        sendAdvisorMessage(new Event('submit'));
+      }
+    }
+
+    function generateAdvisorReply(query) {
+      const q = query.toLowerCase();
+      const modeList = getModeYeshivas();
+
+      if (q.includes('ראיון') || q.includes('קבלה') || q.includes('בחינ')) {
+        return '🎯 טיפים מנצחים לראיון קבלה בישיבה:\n1. היה טבעי וכנה — הר"מים מחפשים מידות טובות ורצון לצמוח, לא "תשובות מהספר".\n2. הכן סיפור קצר על תחביב, חוויה משמעותית או אתגר שהתמודדת איתו.\n3. הכן 2-3 שאלות משלך על הישיבה (למשל על הקשר עם המדריכים או שבתות ישיבה).\n4. אם יש בחינה בגמרא — עבור על דף אחד שאתה מבין היטב כדי להראות יכולת הסבר בהירה.';
+      }
+
+      if (q.includes('שבו"ש') || q.includes('שבוש') || q.includes('ביקור')) {
+        return '🎒 איך להפיק את המקסימום משבו"ש / יום ביקור:\n1. שב בבית המדרש בסדר בוקר וערב ובדוק אם האווירה נותנת לך חשק ללמוד.\n2. דבר עם תלמידים משיעור א׳ וגם משיעור ג׳ — שאל מה הכי מפתיע אותם לטובה ומה מאתגר.\n3. הצטרף לתפילה ולארוחה בחדר האוכל כדי להרגיש את הדופק החברתי האמיתי.\n4. תעד מיד אחרי הביקור את ההתרשמות שלך בלשונית "⭐ הרשימה שלי וביקורים"!';
+      }
+
+      // Database search matching
+      const tokens = q.split(/[\s,?.!]+/).filter(w => w.length >= 2);
+      const scored = modeList.map(y => {
+        const hay = `${y.name} ${y.city} ${y.region} ${y.boardingType} ${y.style} ${y.tracks} ${y.description} ${y.roshYeshiva}`.toLowerCase();
+        let pts = 0;
+        tokens.forEach(tk => {
+          if (hay.includes(tk)) pts += 3;
+        });
+        if (q.includes('חצי פנימי') && y.boardingType === 'חצי פנימייה') pts += 8;
+        if (q.includes('פנימייה מלאה') && y.boardingType === 'פנימייה מלאה') pts += 8;
+        if (q.includes('גבוהה') && y.boardingType.includes('גבוהה')) pts += 8;
+        if (q.includes('הסדר') && y.boardingType.includes('הסדר')) pts += 8;
+        return { y, pts };
+      }).filter(x => x.pts > 0).sort((a, b) => b.pts - a.pts).slice(0, 4);
+
+      if (scored.length > 0) {
+        const lines = scored.map((item, i) =>
+          `${i + 1}. ${item.y.name} (${item.y.city} | ${item.y.boardingType})\n   סגנון: ${item.y.style} • ${item.y.mode === 'highschool' ? 'מגמות' : 'מסלול'}: ${item.y.tracks}\n   טלפון: ${item.y.phone}`
+        ).join('\n\n');
+        return `מצאתי במאגר ${scored.length} התאמות בולטות לשאלה שלך:\n\n${lines}\n\n💡 טיפ: אפשר לחפש אותן במאגר, להוסיף ל-"⚖️ השוואה" או לבדוק את המיקום שלהן ב-"🗺️ מפת ישראל".`;
+      }
+
+      return 'שאלה מעולה! כדי שאוכל להמליץ לך על ישיבות ספציפיות מתוך המאגר, כתוב לי אזור מועדף (צפון, מרכז, שפלה, ירושלים, יו"ש, דרום) וסגנון שמדבר אליך (למשל: חצי פנימייה, פנימייה מלאה, מדעית, חסידות, שטח, הסדר או גבוהה). בנוסף, מומלץ מאוד לנסות את לשונית "✨ שאלוני AI"!';
+    }
+
+    function sendAdvisorMessage(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const inp = document.getElementById('advisor-input');
+      const text = (inp.value || '').trim();
+      if (!text) return;
+
+      advisorMessages.push({ role: 'user', text });
+      inp.value = '';
+      renderAdvisor();
+
+      setTimeout(() => {
+        const reply = generateAdvisorReply(text);
+        advisorMessages.push({ role: 'ai', text: reply });
+        renderAdvisor();
+      }, 280);
+    }
+
+    // =========================================================================
+    // 11. ADMIN MODE, LOGIN, DASHBOARD (4 TABS) & STRICT PASSWORD VALIDATION
+    // =========================================================================
+    function togglePasswordVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const isPwd = inp.type === 'password';
+      inp.type = isPwd ? 'text' : 'password';
+      if (btn) btn.textContent = isPwd ? '🙈' : '👁️';
+    }
+
+    function updateAdminUI() {
+      const bar = document.getElementById('admin-active-bar');
+      const deskLbl = document.getElementById('desktop-admin-label');
+      const mobLbl = document.getElementById('mobile-admin-label');
+      if (isAdmin) {
+        bar.classList.remove('hidden');
+        if (deskLbl) deskLbl.textContent = 'לוח בקרה (מנהל)';
+        if (mobLbl) mobLbl.textContent = 'לוח בקרה';
+      } else {
+        bar.classList.add('hidden');
+        if (deskLbl) deskLbl.textContent = 'כניסת מנהל';
+        if (mobLbl) mobLbl.textContent = 'מנהל';
+      }
+      renderDirectory();
+    }
+
+    function openAdminLoginOrDashboard() {
+      if (isAdmin) {
+        openAdminDashboard('yeshivas');
+      } else {
+        const inp = document.getElementById('admin-login-input');
+        inp.value = '';
+        inp.type = 'password';
+        document.getElementById('admin-login-error').classList.add('hidden');
+        openModal('modal-admin-login');
+        setTimeout(() => inp.focus(), 100);
+      }
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const val = document.getElementById('admin-login-input').value;
+      const errEl = document.getElementById('admin-login-error');
+      if (val === appState.adminPassword) {
+        isAdmin = true;
+        closeModal('modal-admin-login');
+        updateAdminUI();
+        showToast('🛡️ התחברת בהצלחה למצב מנהל!', 'success');
+      } else {
+        errEl.textContent = 'סיסמה שגויה. נסה שנית.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      closeModal('modal-admin-dashboard');
+      closeModal('modal-change-password');
+      closeModal('modal-yeshiva-editor');
+      updateAdminUI();
+      showToast('יצאת ממצב מנהל', 'info');
+    }
+
+    function openChangePasswordModal() {
+      if (!isAdmin) return;
+      ['mpw-current', 'mpw-new', 'mpw-confirm'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.value = ''; el.type = 'password'; }
+      });
+      document.getElementById('mpw-counter').textContent = '0 / 30';
+      document.getElementById('mpw-live-msg').textContent = '';
+      document.getElementById('mpw-form-error').classList.add('hidden');
+      document.getElementById('mpw-form-success').classList.add('hidden');
+      openModal('modal-change-password');
+    }
+
+    function openAdminDashboard(tab = 'yeshivas') {
+      if (!isAdmin) { openAdminLoginOrDashboard(); return; }
+      openModal('modal-admin-dashboard');
+      switchAdminTab(tab);
+    }
+
+    function switchAdminTab(tab) {
+      currentAdminTab = tab;
+      document.querySelectorAll('.adm-tab').forEach(b => {
+        b.className = 'adm-tab px-4 py-2 rounded-xl text-xs font-extrabold text-slate-700 hover:bg-white whitespace-nowrap';
+      });
+      const activeBtn = document.getElementById(`adm-tab-${tab}`);
+      if (activeBtn) {
+        activeBtn.className = 'adm-tab px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white whitespace-nowrap';
+      }
+
+      if (tab === 'yeshivas') renderAdminYeshivasTab();
+      else if (tab === 'questions') renderAdminQuestionsTab();
+      else if (tab === 'settings') renderAdminSettingsTab();
+      else if (tab === 'security') renderAdminSecurityTab();
+    }
+
+    // --- ADMIN TAB 1: YESHIVAS MANAGEMENT & LINK CHECKER ---
+    function renderAdminYeshivasTab(searchTerm = '') {
+      const box = document.getElementById('admin-dashboard-content');
+      const term = searchTerm.trim().toLowerCase();
+      const filtered = appState.yeshivas.filter(y => !term || `${y.name} ${y.city} ${y.mode}`.toLowerCase().includes(term));
+
+      box.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200">
+            <div class="flex flex-wrap items-center gap-2 flex-1">
+              <input type="text" id="adm-yeshiva-search" value="${escapeHtml(searchTerm)}" oninput="renderAdminYeshivasTab(this.value)" placeholder="חפש ישיבה לעריכה..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold w-full sm:w-64" />
+              <span class="text-xs font-bold text-slate-500">סה"כ במאגר: ${appState.yeshivas.length}</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="checkAllLinksInAdmin()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold">🔗 בדיקת תקינות קישורים</button>
+              <button onclick="openYeshivaEditorModal(null)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">➕ הוסף ישיבה חדשה</button>
+            </div>
+          </div>
+
+          <div id="adm-link-report" class="hidden bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs font-bold text-blue-950"></div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <table class="w-full text-right text-xs border-collapse min-w-[680px]">
+              <thead class="bg-slate-100 text-slate-700 font-extrabold">
+                <tr>
+                  <th class="p-3">שם הישיבה</th>
+                  <th class="p-3">מצב</th>
+                  <th class="p-3">עיר ואזור</th>
+                  <th class="p-3">מסגרת</th>
+                  <th class="p-3">אתר</th>
+                  <th class="p-3 text-center">פעולות</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${filtered.map(y => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-extrabold text-slate-900">${escapeHtml(y.name)}</td>
+                    <td class="p-3">${y.mode === 'highschool' ? '🏫 תיכונית' : '📜 הסדר/גבוהה'}</td>
+                    <td class="p-3">${escapeHtml(y.city)} (${escapeHtml(y.region)})</td>
+                    <td class="p-3">${escapeHtml(y.boardingType)}</td>
+                    <td class="p-3"><a href="${escapeHtml(y.website)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">קישור ↗</a></td>
+                    <td class="p-3 text-center whitespace-nowrap space-x-1 space-x-reverse">
+                      <button onclick="openYeshivaEditorModal('${y.id}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold">✏️ ערוך</button>
+                      <button onclick="deleteYeshivaConfirm('${y.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-900 font-extrabold">🗑️ מחק</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function checkAllLinksInAdmin() {
+      const invalid = appState.yeshivas.filter(y => {
+        try {
+          const u = new URL(y.website);
+          return u.protocol !== 'https:' && u.protocol !== 'http:';
+        } catch (e) {
+          return true;
+        }
+      });
+      const rep = document.getElementById('adm-link-report');
+      if (!rep) return;
+      rep.classList.remove('hidden');
+      if (invalid.length === 0) {
+        rep.innerHTML = `✅ כל ${appState.yeshivas.length} קישורי האתרים במאגר תקינים (פורמט URL תקני).`;
+      } else {
+        rep.innerHTML = `⚠️ נמצאו ${invalid.length} ישיבות עם כתובת אתר לא תקינה: ${invalid.map(y => escapeHtml(y.name)).join(', ')}`;
+      }
+    }
+
+    function openYeshivaEditorModal(id) {
+      if (!isAdmin) return;
+      const existing = id ? getYeshivaById(id) : null;
+      const y = existing || {
+        id: '',
+        mode: appState.mode,
+        name: '',
+        city: '',
+        region: 'מרכז',
+        lat: 31.78,
+        lng: 35.20,
+        boardingType: appState.mode === 'highschool' ? 'פנימייה מלאה' : 'ישיבת הסדר',
+        style: '',
+        roshYeshiva: '',
+        phone: '',
+        website: 'https://',
+        visitingDays: '',
+        tracks: '',
+        description: '',
+        ratings: { torah: 8, academic: 8, social: 8, personal: 8, dorm: 8 }
+      };
+
+      document.getElementById('modal-yeshiva-editor-body').innerHTML = `
+        <div class="space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="font-display text-xl font-black text-slate-900">${existing ? '✏️ עריכת ישיבה' : '➕ הוספת ישיבה חדשה'}</h3>
+            <button onclick="closeModal('modal-yeshiva-editor')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
+          </div>
+          <form onsubmit="saveYeshivaFromForm(event, '${existing ? existing.id : ''}')" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="sm:col-span-2">
+              <label class="font-bold block mb-1">שם הישיבה</label>
+              <input id="ed-name" required value="${escapeHtml(y.name)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">קטגוריה (מצב)</label>
+              <select id="ed-mode" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold bg-white">
+                <option value="highschool" ${y.mode === 'highschool' ? 'selected' : ''}>🏫 ישיבה תיכונית</option>
+                <option value="higher" ${y.mode === 'higher' ? 'selected' : ''}>📜 ישיבת הסדר / גבוהה</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold block mb-1">סוג מסגרת / פנימייה</label>
+              <input id="ed-boarding" required value="${escapeHtml(y.boardingType)}" placeholder="פנימייה מלאה / חצי פנימייה / ישיבת הסדר..." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">עיר / יישוב</label>
+              <input id="ed-city" required value="${escapeHtml(y.city)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">אזור בארץ</label>
+              <select id="ed-region" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                ${['צפון', 'מרכז', 'שפלה', 'ירושלים', 'יהודה ושומרון', 'דרום'].map(r => `<option value="${r}" ${y.region === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="font-bold block mb-1">קו רוחב (Lat)</label>
+              <input id="ed-lat" type="number" step="0.0001" required value="${y.lat}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">קו אורך (Lng)</label>
+              <input id="ed-lng" type="number" step="0.0001" required value="${y.lng}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">סגנון ואופי</label>
+              <input id="ed-style" required value="${escapeHtml(y.style)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">ראש הישיבה</label>
+              <input id="ed-rosh" required value="${escapeHtml(y.roshYeshiva)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">טלפון</label>
+              <input id="ed-phone" value="${escapeHtml(y.phone)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">אתר אינטרנט</label>
+              <input id="ed-website" value="${escapeHtml(y.website)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="font-bold block mb-1">מגמות / מסלולים</label>
+              <input id="ed-tracks" value="${escapeHtml(y.tracks)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="font-bold block mb-1">ימים פתוחים / מועדי שבו"שים</label>
+              <input id="ed-visiting" value="${escapeHtml(y.visitingDays)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="font-bold block mb-1">תיאור הישיבה</label>
+              <textarea id="ed-desc" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300">${escapeHtml(y.description)}</textarea>
+            </div>
+            <div class="sm:col-span-2 flex gap-2 pt-2">
+              <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm">💾 שמור ישיבה</button>
+              <button type="button" onclick="closeModal('modal-yeshiva-editor')" class="px-5 py-3 rounded-xl border border-slate-300 font-bold">ביטול</button>
+            </div>
+          </form>
+        </div>
+      `;
+      openModal('modal-yeshiva-editor');
+    }
+
+    function saveYeshivaFromForm(e, existingId) {
+      e.preventDefault();
+      const obj = {
+        id: existingId || `custom-${Date.now()}`,
+        mode: document.getElementById('ed-mode').value,
+        name: document.getElementById('ed-name').value.trim(),
+        city: document.getElementById('ed-city').value.trim(),
+        region: document.getElementById('ed-region').value,
+        lat: parseFloat(document.getElementById('ed-lat').value) || 31.78,
+        lng: parseFloat(document.getElementById('ed-lng').value) || 35.20,
+        boardingType: document.getElementById('ed-boarding').value.trim(),
+        style: document.getElementById('ed-style').value.trim(),
+        roshYeshiva: document.getElementById('ed-rosh').value.trim(),
+        phone: document.getElementById('ed-phone').value.trim(),
+        website: document.getElementById('ed-website').value.trim() || 'https://www.yba.org.il',
+        visitingDays: document.getElementById('ed-visiting').value.trim(),
+        tracks: document.getElementById('ed-tracks').value.trim(),
+        description: document.getElementById('ed-desc').value.trim(),
+        ratings: (existingId && getYeshivaById(existingId)?.ratings) || { torah: 8, academic: 8, social: 8, personal: 8, dorm: 8 }
+      };
+
+      if (existingId) {
+        const idx = appState.yeshivas.findIndex(y => y.id === existingId);
+        if (idx >= 0) appState.yeshivas[idx] = obj;
+        showToast(`✅ "${obj.name}" עודכנה בהצלחה!`, 'success');
+      } else {
+        appState.yeshivas.unshift(obj);
+        showToast(`✅ "${obj.name}" נוספה למאגר!`, 'success');
+      }
+
+      saveState();
+      closeModal('modal-yeshiva-editor');
+      populateStyleDropdown();
+      renderQuickTypeBar();
+      renderDirectory();
+      if (activeTab === 'map') renderLeafletMarkers();
+      if (currentAdminTab === 'yeshivas' && !document.getElementById('modal-admin-dashboard').classList.contains('hidden')) {
+        renderAdminYeshivasTab(document.getElementById('adm-yeshiva-search')?.value || '');
+      }
+    }
+
+    function deleteYeshivaConfirm(id) {
+      if (!isAdmin) return;
+      const y = getYeshivaById(id);
+      if (!y) return;
+      showConfirm('מחיקת ישיבה', `האם אתה בטוח שברצונך למחוק את "${y.name}" מהמאגר?`, () => {
+        appState.yeshivas = appState.yeshivas.filter(item => item.id !== id);
+        appState.compare.highschool = (appState.compare.highschool || []).filter(cid => cid !== id);
+        appState.compare.higher = (appState.compare.higher || []).filter(cid => cid !== id);
+        appState.planner.highschool = (appState.planner.highschool || []).filter(p => p.id !== id);
+        appState.planner.higher = (appState.planner.higher || []).filter(p => p.id !== id);
+        saveState();
+        populateStyleDropdown();
+        renderQuickTypeBar();
+        renderDirectory();
+        updateBadgesAndFloatingBar();
+        if (activeTab === 'map') renderLeafletMarkers();
+        if (activeTab === 'compare') renderCompare();
+        if (activeTab === 'planner') renderPlanner();
+        if (currentAdminTab === 'yeshivas' && !document.getElementById('modal-admin-dashboard').classList.contains('hidden')) {
+          renderAdminYeshivasTab(document.getElementById('adm-yeshiva-search')?.value || '');
+        }
+        showToast(`🗑️ "${y.name}" נמחקה מהמאגר`, 'info');
+      });
+    }
+
+    // --- ADMIN TAB 2: EDIT QUESTIONNAIRES & QUESTIONS ---
+    let adminQuizMode = 'highschool';
+
+    function renderAdminQuestionsTab() {
+      const bank = appState.questions[adminQuizMode] || { closed: [], open: [] };
+      document.getElementById('admin-dashboard-content').innerHTML = `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200">
+            <div class="flex items-center gap-2">
+              <button onclick="adminQuizMode='highschool'; renderAdminQuestionsTab()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold ${adminQuizMode === 'highschool' ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-700'}">🏫 שאלות לתיכוניות</button>
+              <button onclick="adminQuizMode='higher'; renderAdminQuestionsTab()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold ${adminQuizMode === 'higher' ? 'bg-indigo-700 text-white' : 'bg-slate-100 text-slate-700'}">📜 שאלות להסדר וגבוהות</button>
+            </div>
+            <button onclick="addAdminOpenQuestion()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black">➕ הוסף שאלה פתוחה</button>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
+            <h4 class="font-display text-base font-black text-slate-900">שאלות סגורות (בחירה מרובה) — ${bank.closed.length} שאלות</h4>
+            <div class="space-y-2.5">
+              ${bank.closed.map((item, idx) => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center gap-2">
+                  <span class="text-xs font-black text-indigo-700 shrink-0">#${idx + 1} (${escapeHtml(item.cat)})</span>
+                  <input type="text" value="${escapeHtml(item.q)}" onchange="updateAdminQuestionText('closed', ${idx}, this.value)" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
+            <h4 class="font-display text-base font-black text-slate-900">שאלות פתוחות לניתוח AI — ${bank.open.length} שאלות</h4>
+            <div class="space-y-2.5">
+              ${bank.open.map((item, idx) => `
+                <div class="p-3 rounded-xl bg-amber-50/50 border border-amber-200 flex flex-col sm:flex-row sm:items-center gap-2">
+                  <span class="text-xs font-black text-amber-900 shrink-0">פתוחה #${idx + 1}</span>
+                  <input type="text" value="${escapeHtml(item.q)}" onchange="updateAdminQuestionText('open', ${idx}, this.value)" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
+                  <button onclick="deleteAdminOpenQuestion(${idx})" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-extrabold">מחק</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateAdminQuestionText(kind, idx, val) {
+      const bank = appState.questions[adminQuizMode];
+      if (!bank || !bank[kind] || !bank[kind][idx]) return;
+      bank[kind][idx].q = val.trim() || bank[kind][idx].q;
+      saveState();
+      showToast('✅ השאלה עודכנה ונשמרה', 'success');
+    }
+
+    function addAdminOpenQuestion() {
+      const bank = appState.questions[adminQuizMode];
+      if (!bank) return;
+      bank.open.push({
+        id: `custom-open-${Date.now()}`,
+        q: 'שאלה פתוחה חדשה — לחץ כאן לעריכת הנוסח',
+        placeholder: 'כתוב את תשובתך כאן...'
+      });
+      saveState();
+      renderAdminQuestionsTab();
+      showToast('➕ נוספה שאלה פתוחה חדשה', 'success');
+    }
+
+    function deleteAdminOpenQuestion(idx) {
+      const bank = appState.questions[adminQuizMode];
+      if (!bank || bank.open.length <= 1) {
+        showToast('חייבת להישאר לפחות שאלה פתוחה אחת', 'warning');
+        return;
+      }
+      bank.open.splice(idx, 1);
+      saveState();
+      renderAdminQuestionsTab();
+      showToast('השאלה נמחקה', 'info');
+    }
+
+    // --- ADMIN TAB 3: SITE SETTINGS & JSON BACKUP / RESTORE ---
+    function renderAdminSettingsTab() {
+      const s = appState.siteSettings;
+      document.getElementById('admin-dashboard-content').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <form onsubmit="saveSiteSettingsForm(event)" class="bg-white p-6 rounded-2xl border border-slate-200 space-y-4 text-xs">
+            <h4 class="font-display text-lg font-black text-slate-900">⚙️ הגדרות כותרת והודעות אתר</h4>
+            <div>
+              <label class="font-bold block mb-1">שם המותג / האתר</label>
+              <input id="set-brand" value="${escapeHtml(s.brandTitle)}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">באנר הודעה עליון (השאר ריק להסתרה)</label>
+              <input id="set-announce" value="${escapeHtml(s.announcement || '')}" placeholder="לדוגמה: ההרשמה לימי ההיכרות תשפ״ז נפתחה!" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">כותרת ראשית — מצב תיכוניות</label>
+              <input id="set-hero-hs" value="${escapeHtml(s.heroTitleHS)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">כותרת ראשית — מצב הסדר וגבוהות</label>
+              <input id="set-hero-hi" value="${escapeHtml(s.heroTitleHI)}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">קישור יצירת קשר (מייל או וואטסאפ)</label>
+              <input id="set-contact" value="${escapeHtml(s.contactLink || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-sm">💾 שמור הגדרות אתר</button>
+          </form>
+
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 space-y-4 text-xs flex flex-col justify-between">
+            <div class="space-y-3">
+              <h4 class="font-display text-lg font-black text-slate-900">📦 גיבוי, שחזור ואיפוס נתונים</h4>
+              <p class="text-slate-600 leading-relaxed">ניתן לייצא את כל מאגר הישיבות, השאלות וההגדרות לקובץ JSON לגיבוי, או לטעון קובץ גיבוי קיים.</p>
+              <div class="flex flex-wrap gap-2 pt-2">
+                <button onclick="exportStateJson()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold">⬇️ הורד גיבוי JSON</button>
+                <label class="flex-1 text-center py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold cursor-pointer">
+                  ⬆️ טען גיבוי JSON
+                  <input type="file" accept="application/json" onchange="importStateJson(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-rose-200 space-y-2">
+              <h5 class="font-extrabold text-rose-800">אזור מסוכן</h5>
+              <p class="text-slate-500">איפוס מלא יחזיר את כל הישיבות, השאלות, ההגדרות וסיסמת המנהל לברירת המחדל.</p>
+              <button onclick="resetAllDefaultsConfirm()" class="w-full py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-900 font-black">⚠️ איפוס מלא לברירת המחדל</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveSiteSettingsForm(e) {
+      e.preventDefault();
+      appState.siteSettings.brandTitle = document.getElementById('set-brand').value.trim() || DEFAULT_SITE_SETTINGS.brandTitle;
+      appState.siteSettings.announcement = document.getElementById('set-announce').value.trim();
+      appState.siteSettings.heroTitleHS = document.getElementById('set-hero-hs').value.trim() || DEFAULT_SITE_SETTINGS.heroTitleHS;
+      appState.siteSettings.heroTitleHI = document.getElementById('set-hero-hi').value.trim() || DEFAULT_SITE_SETTINGS.heroTitleHI;
+      appState.siteSettings.contactLink = document.getElementById('set-contact').value.trim() || DEFAULT_SITE_SETTINGS.contactLink;
+      saveState();
+      applySiteSettings();
+      setAppMode(appState.mode);
+      showToast('✅ הגדרות האתר עודכנו בהצלחה!', 'success');
+    }
+
+    function exportStateJson() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `yeshiva-compass-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('📦 קובץ הגיבוי הורד בהצלחה!', 'success');
+    }
+
+    function importStateJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          mergeLoadedState(parsed);
+          saveState();
+          applySiteSettings();
+          setAppMode(appState.mode);
+          renderAdminSettingsTab();
+          showToast('✅ הגיבוי נטען בהצלחה!', 'success');
+        } catch (err) {
+          showToast('❌ קובץ JSON לא תקין', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllDefaultsConfirm() {
+      showConfirm('איפוס מערכת', 'האם לאפס את כל הישיבות, השאלות וההגדרות לברירת המחדל?', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        appState = {
+          mode: 'highschool',
+          adminPassword: '1321',
+          siteSettings: deepClone(DEFAULT_SITE_SETTINGS),
+          yeshivas: [...deepClone(DEFAULT_HIGH_SCHOOLS), ...deepClone(DEFAULT_HIGHER_YESHIVOT)],
+          questions: deepClone(DEFAULT_QUESTIONS),
+          compare: { highschool: ['hs-16', 'hs-20', 'hs-45'], higher: ['hi-4', 'hi-12', 'hi-8'] },
+          planner: { highschool: [], higher: [] }
+        };
+        saveState();
+        applySiteSettings();
+        setAppMode('highschool');
+        closeModal('modal-admin-dashboard');
+        showToast('🔄 המערכת אופסה לברירת המחדל', 'info');
+      });
+    }
+
+    // --- ADMIN TAB 4: CHANGE ADMIN PASSWORD (STRICT HEBREW + DIGITS, MAX 30) ---
+    const ADMIN_PASS_REGEX = /^[0-9\u0590-\u05FF]{1,30}$/;
+
+    function renderAdminSecurityTab() {
+      document.getElementById('admin-dashboard-content').innerHTML = `
+        <div class="max-w-lg bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
+          <div>
+            <h4 class="font-display text-lg font-black text-slate-900">🔑 שינוי סיסמת כניסת מנהל</h4>
+            <p class="text-xs text-slate-600 mt-1">ניתן לבחור סיסמה המכילה <strong>אותיות בעברית (א-ת) ומספרים (0-9) בלבד</strong>, עד 30 תווים.</p>
+          </div>
+          <form onsubmit="handleChangeAdminPassword(event, 'tab')" class="space-y-4 text-xs">
+            <div>
+              <label class="font-bold block mb-1">סיסמה נוכחית</label>
+              <div class="relative">
+                <input type="password" id="pw-current" required placeholder="הזן סיסמה נוכחית" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 font-bold" />
+                <button type="button" onclick="togglePasswordVisibility('pw-current', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">👁️</button>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <label class="font-bold">סיסמה חדשה (אותיות בעברית ומספרים בלבד)</label>
+                <span id="pw-counter" class="font-extrabold text-slate-500">0 / 30</span>
+              </div>
+              <div class="relative">
+                <input type="password" id="pw-new" maxlength="30" oninput="validateNewPasswordLive('pw')" required placeholder="הזן סיסמה חדשה" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 font-bold" />
+                <button type="button" onclick="togglePasswordVisibility('pw-new', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">👁️</button>
+              </div>
+              <p id="pw-live-msg" class="mt-1 font-bold text-slate-500"></p>
+            </div>
+            <div>
+              <label class="font-bold block mb-1">אימות סיסמה חדשה</label>
+              <div class="relative">
+                <input type="password" id="pw-confirm" maxlength="30" required placeholder="הזן שוב את הסיסמה החדשה" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 font-bold" />
+                <button type="button" onclick="togglePasswordVisibility('pw-confirm', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">👁️</button>
+              </div>
+            </div>
+            <p id="pw-form-error" class="hidden text-rose-600 font-extrabold bg-rose-50 border border-rose-200 p-2.5 rounded-xl"></p>
+            <p id="pw-form-success" class="hidden text-emerald-800 font-extrabold bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl"></p>
+            <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm shadow transition">שמור סיסמה חדשה</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function validateNewPasswordLive(prefix = 'pw') {
+      const val = document.getElementById(`${prefix}-new`).value;
+      document.getElementById(`${prefix}-counter`).textContent = `${val.length} / 30`;
+      const msg = document.getElementById(`${prefix}-live-msg`);
+      if (!val) { msg.textContent = ''; return; }
+      if (ADMIN_PASS_REGEX.test(val)) {
+        msg.textContent = '✅ סיסמה תקינה (אותיות בעברית ומספרים עד 30 תווים)';
+        msg.className = 'mt-1 font-bold text-emerald-700';
+      } else {
+        msg.textContent = '❌ מותר להזין אך ורק אותיות בעברית (א-ת) ומספרים (0-9), ללא רווחים או אנגלית!';
+        msg.className = 'mt-1 font-bold text-rose-600';
+      }
+    }
+
+    function handleChangeAdminPassword(e, source = 'tab') {
+      e.preventDefault();
+      const prefix = source === 'modal' ? 'mpw' : 'pw';
+      const cur = document.getElementById(`${prefix}-current`).value;
+      const nw = document.getElementById(`${prefix}-new`).value;
+      const cnf = document.getElementById(`${prefix}-confirm`).value;
+      const err = document.getElementById(`${prefix}-form-error`);
+      const suc = document.getElementById(`${prefix}-form-success`);
+      err.classList.add('hidden');
+      if (suc) suc.classList.add('hidden');
+
+      if (cur !== appState.adminPassword) {
+        err.textContent = 'הסיסמה הנוכחית שגויה.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (!ADMIN_PASS_REGEX.test(nw)) {
+        err.textContent = 'הסיסמה החדשה חייבת להכיל בין 1 ל-30 תווים של אותיות בעברית ומספרים בלבד.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (nw !== cnf) {
+        err.textContent = 'אימות הסיסמה החדשה אינו תואם.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      appState.adminPassword = nw;
+      saveState();
+      showToast('🔑 סיסמת המנהל עודכנה ונשמרה בהצלחה!', 'success');
+      if (suc) {
+        suc.textContent = '✅ הסיסמה החדשה נשמרה בהצלחה!';
+        suc.classList.remove('hidden');
+      }
+      ['current', 'new', 'confirm'].forEach(k => { document.getElementById(`${prefix}-${k}`).value = ''; });
+      document.getElementById(`${prefix}-counter`).textContent = '0 / 30';
+      document.getElementById(`${prefix}-live-msg`).textContent = '';
+    }
+
+    // =========================================================================
+    // 12. APPLICATION BOOTSTRAP
+    // =========================================================================
+    async function initApp() {
+      try {
+        await loadInitialState();
+        applySiteSettings();
+        setAppMode(appState.mode);
+        updateAdminUI();
+        switchTab('directory');
+        if (window.lucide) lucide.createIcons();
+      } catch (err) {
+        console.error('Initialization error:', err);
+        showToast('אירעה שגיאה בטעינת האפליקציה', 'error');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
